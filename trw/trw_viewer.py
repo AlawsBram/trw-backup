@@ -270,5 +270,19 @@ def serve_file(token):
     if not os.path.isfile(full): abort(404)
     return send_file(full, conditional=True)
 
+
+@app.route("/<token>/dl")
+def download_file(token):
+    """Download endpoint for live call notes/pdf/txt/zip."""
+    tok_ok(token)
+    full, rel = safe(request.args.get("p", ""))
+    fname = request.args.get("f", "")
+    if not fname or "/" in fname or ".." in fname:
+        abort(400)
+    target = os.path.join(full, fname)
+    if not os.path.isfile(target):
+        abort(404)
+    return send_file(target, as_attachment=True, download_name=fname)
+
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=int(os.environ.get("PORT", "8866")), threaded=True)

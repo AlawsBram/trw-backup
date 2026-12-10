@@ -1,0 +1,1 @@
+{ "name": "linden-house-3d", "private": true, "scripts": { "test": "node --test tests/plan.test.js" } }

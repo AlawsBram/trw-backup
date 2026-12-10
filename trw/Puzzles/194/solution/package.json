@@ -1,0 +1,1 @@
+{ "name": "arlo-sofa-3d", "private": true, "scripts": { "test": "node --test tests/catalog.test.js" } }
