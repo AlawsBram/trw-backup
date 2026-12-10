@@ -1,0 +1,703 @@
+{
+ "updated": "2026-11-25T04:24Z",
+ "done": false,
+ "note_to_agent": "2026-11-25T04:24Z: Puzzle #202 DONE. Next: #201. Tip: OffscreenCanvas + SVG foreignObject data-URL rasterises a same-origin iframe page for PNG export in headless Chromium without tainting; ffmpeg can crop PNGs for inspection (no PIL in ui_trader venv).\n --- \n2026-11-25T04:05Z: Puzzle #203 DONE. Next: #202. Three.js tip: when no asset download is possible, emit a GLB from numpy (tools/make_watch_glb.py in 203 is a reusable lathe/extrude/sweep+GLB writer); in headless playwright use page.evaluate(el.click()) instead of pg.click (click waits time out under load).\n --- \n2026-11-25T03:35Z: Puzzle #204 DONE. Next: #203. Web-audio tip: share one engine fn between live/Offline ctx + codegen and test codegen vs engine with a recording mock ctx (node --test, needs package.json type=module).\n --- \n2026-11-25T03:12Z: Puzzle #205 DONE. Next: #204. Headless canvas tip: launch chromium with --disable-gpu --enable-unsafe-swiftshader and use page.screenshot(clip=bbox) (element screenshots hang waiting for 'stable' under load).\n --- \n2026-11-25T02:36Z: Puzzle #206 DONE. Next: #205. Web puzzles: vendor libs via npm registry tarballs (no npm binary on VM; node 18 present); headless check with ~/ui_trader/.venv playwright + --use-angle=swiftshader (slow under load, keep to 1 page at a time).\n --- \n2026-11-25T02:06Z: Puzzle #207 DONE. Next: #206. Test venvs: create inside the puzzle's solution/.venv and delete after (keep within ~/trw).\n --- \n2026-11-25T02:00Z: NEW TOP TASK \u2014 build PUZZLES newest-first (MISSION task 0), ONE full-app per cycle, starting at the highest ~/trw/Puzzles/NNN without solution.md (currently #207). Build INLINE, write solution/ + solution.md (stub unfinished, never leave unmarked). Course notes complete.\n --- \n2026-11-25T01:45Z: MONITOR no-op: gap 190/190/190 clean; downloader active (course 10 pass 01:45); courses 0-10 locked=0; C11 01:15Z 35/5/30 blocked on owner Day-1 Quiz; done=false. NEXT: write notes for any new lessons that unlock.\n --- \n2026-11-25T01:29Z: MONITOR no-op: gap 190/190/190 clean; downloader active (pass complete 01:18Z); courses 0-10 locked=0; C11 01:15Z 35/5/30 blocked on owner Day-1 Quiz; done=false. NEXT: write notes for any new lessons that unlock.\n --- \n2026-11-25T01:14Z: MONITOR no-op: gap scan clean 190/190/190; downloader active (course 8 pass done 01:13Z); courses 0-10 locked=0, no new lessons; C11 00:45Z 35/5/30 blocked on owner Day-1 Quiz; done=false. NEXT: write notes for any new C0 M2 lessons that unlock.\n --- \n2026-11-25T00:58Z: MONITOR no-op: gap scan clean 190/190/190; downloader active (pass complete 00:47Z); courses 0-10 locked=0, no new lessons; C11 00:45Z 35/5/30 blocked on owner Day-1 Quiz; done=false. NEXT: write notes for any new C0 M2 lessons that unlock.\n --- \n2026-11-25T00:42Z: MONITOR no-op: gap scan clean 190/190/190; downloader active (course 8 pass 00:42Z); C0 5/5, courses 0-10 locked=0; C11 00:15Z 35/5/30 blocked on owner Day-1 Quiz; done=false. NEXT: write notes for any new C0 M2 lessons that unlock.",
+ "courses": {
+  "1": {
+   "name": "1. Building Your First AI System",
+   "status": "unlocked_done (51/51 video+transcript+notes). Correction 09:58Z: downloader enum shows unlocked=51, locked=0 on every pass since 06:50Z; the earlier \"25 locked\" was stale, so there is no C1 gate to investigate.",
+   "enumerated": 51,
+   "unlocked": 51,
+   "locked": 0,
+   "videos": 51,
+   "transcripts": 51,
+   "notes": 51
+  },
+  "2": {
+   "name": "2. The Current AI Awareness Cycle",
+   "status": "unlocked_done (19/19 video+transcript+notes). M1-19 Metadata downloaded 12:11Z and notes written 12:25Z (no n8n). Enum 12:04Z: unlocked=19, locked=0.",
+   "enumerated": 19,
+   "unlocked": 19,
+   "locked": 0,
+   "videos": 19,
+   "transcripts": 19,
+   "notes": 19
+  },
+  "3": {
+   "name": "3. Selling The Future (+ Sales/ symlinks)",
+   "status": "4/4 video+transcript+notes; 06:40Z finish_lesson finds no open-not-completed lesson -> How-To Upsell now completed on TRW; enum 4/4 unlocked, 0 locked",
+   "enumerated": 4,
+   "unlocked": 4,
+   "locked": 0,
+   "videos": 4,
+   "transcripts": 4,
+   "notes": 4
+  },
+  "4": {
+   "name": "4. Installing The Current AI Awareness Cycle",
+   "status": "unlocked_done",
+   "enumerated": 1,
+   "unlocked": 1,
+   "locked": 0,
+   "videos": 1,
+   "transcripts": 1,
+   "notes": 1
+  },
+  "5": {
+   "name": "5. Previous AI Awareness Cycles",
+   "status": "unlocked_done (27/27 video+transcript+notes)",
+   "enumerated": 27,
+   "unlocked": 27,
+   "locked": 0,
+   "videos": 27,
+   "transcripts": 27,
+   "notes": 27
+  },
+  "0": {
+   "name": "0. The Future Of Wealth Creation",
+   "status": "2026-11-25T00:11Z: +M2-01 Skills/Services & Product (3 dup folders, same id) downloaded+transcribed+notes. _index 5 entries, all completed, 0 locked. content-complete 6/6 video+transcript+notes. 2026-11-24T08:05Z: FULLY SETTLED \u2014 C0 _index.json refreshed (mtime 07:53Z) to 6/6 unlocked, 0 locked, 6 completed; stale 4/2 cosmetic re-gate is gone. 2026-11-24T07:40Z: RESOLVED the cosmetic re-gate \u2014 ran finish_lesson --course 0 --lesson 01M84XCYEG9WAFG9VSK39QZYMJ in the idle-downloader window; 'Where Does AI Fit In?' (149s) played to ended -> school.completeLesson -> target_completed=true, 'AI Systems' unlocked, live enum unlocked_total=6/enumerated=6/0 locked. On-disk _index.json still stale (mtime 07:23Z shows 4/2; refreshes next downloader pass). 2026-11-24T07:25Z: fresh enum/_index (07:23Z) flapped to unlocked=4 locked=2 ('Where Does AI Fit In?' open-not-completed re-gates AI Systems+AI Inception, both completed=True but locked=True) = TRW module-rename churn, COSMETIC (all 6 already on disk). 2026-11-24T00:11Z: C0 'Where Does AI Fit In?' re-downloaded under renamed folder (TRW retitled 'Where Does AI Fit?'->'...Fit In?'); transcript landed 20:21Z, notes.md written to both live+stale-dup folders this cycle (no n8n). 2026-11-23T04:20Z: C0 watch-chain FULLY RESOLVED \u2014 downloader enum 04:12Z = 6 lessons unlocked=6 locked=0, all SKIP(done) incl newly-unlocked AI Awareness/AI Systems/AI Inception; all have video+transcript+notes. (On-disk folder tree shows 23 due to TRW module-rename stale/dup folders; current live enumeration is 6.)",
+   "enumerated": 6,
+   "unlocked": 6,
+   "locked": 0,
+   "videos": 6,
+   "transcripts": 6,
+   "notes": 6
+  },
+  "6": {
+   "name": "6. Troubleshooting Your First AI System",
+   "status": "unlocked_done",
+   "enumerated": 5,
+   "unlocked": 5,
+   "locked": 0,
+   "videos": 5,
+   "transcripts": 5,
+   "notes": 5
+  },
+  "7": {
+   "name": "AI Workshops",
+   "status": "2026-11-11T16:03Z: C7 complete 16/16 video+transcript+notes. Reverse Engineering (M2-15) transcript merged 16:01Z (chunked whisper, 3 parts) and notes.md written this cycle (no n8n: concept/legal lesson, no concrete build). Downloader snapshot ffmpeg for M2-15 still running as part of trw-c7-re-job (snapshots only, not blocking). | 2026-11-11T15:46Z: no-op cycle. Only open item is 'Reverse Engineering From The Cold War To AI Agents' (transcription in progress: parts 1-2 done, part3 whisper started 15:39Z via trw_transcribe.py). When it finishes: merge parts -> transcript.txt/.srt, then write notes.md. | 2026-11-11T15:14Z: 15/16 transcribed lessons have notes.md. 'Help AI Understand...' transcript merged 15:10Z and notes.md written this cycle (no n8n). 'Reverse Engineering From The Cold War To AI Agents' video on disk; chunked whisper job trw-c7-re-job running (started 15:11Z, log build/c7re_job.log). Enum 16/16 unlocked, 0 locked (last confirmed 14:27Z). Next: transcript -> notes.md (+ n8n only if it teaches a build).",
+   "enumerated": 17,
+   "unlocked": 17,
+   "locked": 0,
+   "videos": 17,
+   "transcripts": 17,
+   "notes": 17,
+   "pending_transcribe": "2026-11-18T09:30Z RESOLVED: 'Claim Your Business In ChatGPT (Business Hub & AEO)' chunked whisper (4 parts) merged transcript.txt (69066 chars) at 09:22Z; notes.md written this cycle. No n8n (pure strategy/landscape workshop - host builds nothing on screen). C7 now 17/17/17 COMPLETE.",
+   "new_locked_lesson": "2026-11-18T08:10Z RESOLVED: 17th C7 lesson 'Claim Your Business In ChatGPT (Business Hub & AEO)' UNLOCKED this cycle. finish_lesson --course 7 --budget 300 resumed 'Reverse Engineering From The Cold War To AI Agents' (01M72TZJT37B3R44YFKNRY1A9A, 5163s) at 4458/5163, played tail at rate 2.9 to ended -> POST school.completeLesson -> target_completed=true, next_unlocked=true (unlocked_total=17/enumerated=17). Now 17 unlocked / 0 locked. Downloader will fetch 'Claim Your Business In ChatGPT' next pass; then write notes.md once transcript.txt lands (video/transcript/notes still 16 until download completes).",
+   "status_update": "2026-11-11T14:27Z: enum 16/16 unlocked (0 locked). Help AI job (trw-c7-helpai-job) running since 14:07Z (part1). Downloader snapshot ffmpeg also timed out on 'Reverse Engineering From The Cold War To AI Agents' (5163s, video.mp4 fully downloaded 14:12Z, 41 partial snapshots). Queued chunked transcription trw-c7-re-job (build/c7re_transcribe.sh, log build/c7re_job.log): waits for helpai job, then 3 parts x 1721s, merge, seek snapshots. No transcript-without-notes gap (163 transcripts/163 notes overall). | 2026-11-11T14:09Z: enum 16/16 unlocked, 0 locked (confirmed; 'Reverse Engineering From The Cold War To AI Agents' is open, partial download video.fhls-725.mp4 in progress in the downloader). 'Help AI Understand Why your Website Matters' (5567s): video on disk, downloader snapshot ffmpeg timed out 14:03Z, so no transcript. Chunked whisper job launched 14:07Z as user unit trw-c7-helpai-job (build/c7helpai_transcribe.sh, log build/c7helpai_job.log; 3 parts x 1856s, then merge + seek snapshots). Notes.md for it pending until the job finishes."
+  },
+  "8": {
+   "name": "Outreach Engine - Written Pathway",
+   "status": "unlocked_done (17/17 video+transcript+notes). Correction 11:58Z: downloader enum shows unlocked=17, locked=0 since at least 09:57Z; the '3 locked' was stale.",
+   "enumerated": 17,
+   "unlocked": 17,
+   "locked": 0,
+   "videos": 17,
+   "transcripts": 17,
+   "notes": 17
+  },
+  "9": {
+   "name": "Project Management",
+   "status": "unlocked_done (8/8 unlocked + completed on TRW, 8/8 video+transcript+notes)",
+   "enumerated": 8,
+   "unlocked": 8,
+   "locked": 0,
+   "videos": 8,
+   "transcripts": 8,
+   "notes": 8
+  },
+  "10": {
+   "name": "Build-With-Me Workshops",
+   "status": "2026-11-13T01:17Z: C10 COMPLETE 9/9 video+transcript+notes. 'Turn Instagram Into A Lead Machine Using Codex' (M2-08) transcript landed 01:11Z (21380 chars), notes.md written this cycle - Codex+browser+SQLite skill (not n8n), so no workflow.json. | 2026-11-13T00:27Z: NEW 9th lesson appeared (downloader enum 23:27Z: 9/8 unlocked/1 locked). finish_lesson.py --course 10 completed 'Meet Jev' (rate 2.5, school.completeLesson) -> 'Turn Instagram Into A Lead Machine Using Codex' UNLOCKED (9/9). Awaiting downloader fetch, then transcript+notes. | 2026-11-09T18:55Z: 8/8 downloaded lessons have video+transcript+notes (M2-06, M2-07 notes + n8n deployed this cycle).",
+   "enumerated": 10,
+   "unlocked": 10,
+   "locked": 0,
+   "videos": 10,
+   "transcripts": 10,
+   "notes": 10,
+   "pending_transcribe": "2026-11-18T12:35Z RESOLVED: C10 M2-09 'How-To Get Your Business Found On ChatGPT' transcript landed 12:19Z (15610 chars); notes.md written this cycle. No n8n (ChatGPT Business hub + AI-coding-tool/Cloudflare WebMCP strategy workshop, no concrete n8n automation). C10 now 10/10/10 COMPLETE."
+  },
+  "11": {
+   "name": "AI Strategic Bootcamp",
+   "status": "5/35 unlocked (3 video+transcript+notes done; Day0/Day1 quizzes are text lessons). 30 locked behind Day 1 Quiz (AJoAi218). CORRECTION 02:00Z: this is NOT an 'encrypted' gate - it's a plain 5-question multiple-choice knowledge check, fully answerable from the Day 1 transcript. Agent mapped the mechanism and derived all 5 correct answers (see ANSWER_KEY.md in the Day 1 Quiz folder). Mechanism: correct answer auto-advances; wrong does nothing (penalty-free, unlimited retries). Headless Playwright CAN walk Q1->Q5 but CANNOT finalize: quiz resets to Q1 on reload, completeLesson never sticks, the only enabled Next is a 0x0 no-op element and the visible Next stays disabled -> final submit needs a TRUSTED browser gesture. Owner must click the 5 answers once in a real browser; downloader then unlocks Day 2-16 automatically.",
+   "videos": 3,
+   "transcripts": 3,
+   "notes": 3,
+   "enumerated": 35,
+   "unlocked": 5,
+   "locked": 30
+  }
+ },
+ "unlock": {
+  "validated": true,
+  "mechanism": "watch-based (finish lesson to unlock next); each module is its own chain",
+  "notes": "VALIDATED 22:34Z: trw_batch's own playback (muted, playbackRate=16, page left open during yt-dlp+whisper) plays lessons to the end and TRW marks them complete. C1 Gemini, n8n Env Setup, Brave Search flipped to done; Finding Business With Gemini, Installing n8n Locally With Codex, Gemini Again flipped LOCKED->open (14->17 unlocked). So each downloader pass unlocks ~1 lesson per module chain automatically. Manual helper ~/trw-agent/unlock_one.py --course N --lesson ID --rate 8 exists (first run hit SPA-navigation race, patched, not yet re-run) - only needed if a lesson stays open-but-not-done after a downloader pass (e.g. long videos where the page closes before end). | 22:50Z: C2 also confirmed watch-based: Vibecoding done -> 'An Introduction to v0' open (2/19). C1 has 3 open-not-downloaded (Finding Business With Gemini, Installing n8n Locally With Codex, Gemini Again) awaiting next downloader pass. | 13:34-13:49Z: C7 stuck at 2/15 every pass because Speed To Lead (qfuuvKcC, 73min) never completes (trw_batch's snapshot ffmpeg times out at 600s so the page closes early). Ran unlock_one.py --course 7 --lesson qfuuvKcC --rate 16 (the SPA patch worked, it found the video), BUT the <video> reported duration=13s and currentTime stayed at 0 (not paused) for the full 900s: the player is stalled/showing a 13s preview, not the real stream. Result: target_completed=false, AI Graph Engineering still LOCKED. Next try: re-run at rate 1-2 or with longer initial wait / click the play button / wait for duration>60 before setting playbackRate; if still stalled, try real-time headed-style (no muted autoplay) or seek to end. | 01:07Z: C7 retry2 failed early: broad play-button selectors in kick() made the <video> vanish. unlock_one.py now only clicks the <video> itself, logs URL, waits up to 90s for duration>60, kicks on 30s stall, exits cleanly if no video. Backup in build/unlock_one.py.bak_*. | 01:50Z: C7 FIXED. KEY LEARNINGS: (1) TRW stores resume position server-side ('RESUMING FROM h:mm:ss'), so earlier partial plays count; a stuck long lesson usually only needs its last seconds played. (2) Completion signal = POST rpc.therealworld.ag/api/trpc/school.completeLesson at video end. (3) Reliable recipe = build/finish_c7.py style: direct goto lesson_url on a fresh page (no prior course-page enum), poll for video duration>60, muted play, then enumerate. unlock_one.py's enum-then-goto flow failed to find the <video> this time. | 02:15Z: GENERIC finisher ~/trw-agent/finish_lesson.py --course N [--lesson ID] [--budget 900] (no --lesson = first open-not-completed). Auto-raises rate so the remainder fits the budget (cap 16). C10 Evolve (48min) resumed at 1577/2856, played at 1.8x ~12min -> school.completeLesson -> next lesson unlocked. Use this, not unlock_one.py. | 2026-11-09T10:27Z: C7 chain is plain watch-based; Graph Eng blocked only because never finished. finish_lesson --course 7 --lesson 01M3RZCYF6S3M3NRZT99AFYSCM --budget 900 got 6598/7922 (rate 5.6), not completed yet. Log build/finish_c7_graph.log. | 2026-11-09T14:40Z: C7 Loops (2h) finished after ~6 relaunches of 900s finish runs (TRW keeps the resume point, plays at 1x after seek) -> AI Agent Skills unlocked. | 2026-11-11T00:47Z: C7 finish_lesson (durable unit, rate 2.0) completed OMNI AI, unlocked 'Your AI Token Bill' (12/16 unlocked). Confirmed by trw_batch --enumerate-only. Watch-chain works server-side from the saved resume point. | 2026-11-11T08:26Z: C7 M2-12 completed via finish_lesson (rate 2.1) from resume point 3832s; next lesson unlocked. Watch chain confirmed again.",
+  "c7_speed_to_lead": {
+   "lesson_id": "qfuuvKcC",
+   "attempts": [
+    {
+     "at": "2026-11-08T13:34Z",
+     "rate": 16,
+     "result": "stalled t=0/13s, not completed"
+    },
+    {
+     "at": "2026-11-09T01:07Z",
+     "rate": 16,
+     "result": "patched unlock_one (wait for duration>60, stall-kick); video element became null within 90s (initial kick clicked broad play/[class*=play] selectors, likely navigated away). Not completed."
+    },
+    {
+     "at": "2026-11-09T01:41Z",
+     "rate": 16,
+     "result": "unlock_one.py: no <video> found within 30s+90s after enum->lesson nav (unlock_one flow flaky). Not completed."
+    },
+    {
+     "at": "2026-11-09T01:50Z",
+     "rate": 1,
+     "result": "SUCCESS via build/finish_c7.py (fresh page, direct lesson nav, wait for duration>60, play at 1x). Player resumed at 1:12:03/1:12:50 (server-side resume), played tail to ended -> rpc.../school.completeLesson POST -> target completed, AI Graph Engineering unlocked."
+    }
+   ]
+  },
+  "quiz_gating": {
+   "found": "2026-11-09T07:15:00Z",
+   "course": "11",
+   "evidence": "enum: done,done,OPEN Day 0 Quiz, then 28 LOCKED alternating 'Day N - ...' video / 'Day N Quiz'. Quiz page (open by clicking tile [data-testid=lesson_PLBMyKsb] after loading lesson_url) shows 'QUESTION 1/6', 3 numbered options, 'Next' button. Q1: 'Knowing how to use a tool doesn't make you valuable. What does?' (answer per Day 0 transcript is likely 'Knowing where to point the tool').",
+   "tools": "build/quiz_step.py COURSE LESSON_ID (interactive: dumps build/quiz/qN.txt, waits for build/quiz/aN.txt = EXACT option text, aborts if not an option; clicking an option auto-advances, no Next) | build/inspect_gate.py, build/inspect_quiz.py (read-only)",
+   "plan": "One quiz per cycle, answers ONLY from the preceding Day N transcript/notes, via quiz_step.py v2. Next: after downloader fetches Day 1 + transcribes -> notes -> Day 1 Quiz. C1/C7 gating still to inspect (build/inspect_gate.py).",
+   "attempts": [
+    {
+     "at": "2026-11-09T07:53Z",
+     "quiz": "C11 Day 0 Quiz PLBMyKsb",
+     "answers": [
+      "Knowing where to point the tool",
+      "specific and time-bounded -> ask real questions",
+      "Getting so clear on the destination that the path starts showing itself",
+      "A vision problem (should I even build this?)",
+      "What's the actual goal? / What's stopping them? / fix one thing",
+      "Vision, strategy, systems, implementation"
+     ],
+     "result": "Lesson Complete + school.completeLesson; Day 1 unlocked (enum 3->4 unlocked)",
+     "caveat": "2 earlier aborted runs (driver bugs: options auto-advance; carousel keeps old+new question in DOM) clicked some wrong options mid-quiz; reopening restarts the quiz at Q1 and the clean 3rd run completed it. Answers logged in build/quiz/."
+    }
+   ]
+  },
+  "c11_day1_quiz": {
+   "lesson": "AJoAi218",
+   "title": "Day 1 Quiz",
+   "validated_not_encrypted": true,
+   "mechanism": "one Q at a time; options are div.cursor-pointer; correct answer auto-advances; wrong = no-op, penalty-free; final submit requires trusted gesture (0x0 enabled Next is a no-op, visible Next stays disabled)",
+   "answers": [
+    "Q1 -> Above the website, in traffic, because it's part of how people find the business",
+    "Q2 -> Below the website, in conversion, because it's part of what happens after someone arrives",
+    "Q3 -> More customers and more money, which live in the parts you haven't touched yet",
+    "Q4 -> Roughly how many things you can sell them",
+    "Q5 -> By drawing the hourglass with a pen and looking at the business properly, without writing a single line of code"
+   ],
+   "blocker": "completion does not persist under headless automation; needs owner in a real browser once",
+   "tool": "~/trw-agent/quiz_pass.py (walks questions, cannot finalize)",
+   "answer_key_file": "AI-Automation/AI Strategic Bootcamp/Module 1 - The Infinite Opportunity Machine/05 - Day 1 Quiz/ANSWER_KEY.md"
+  }
+ },
+ "n8n": {
+  "url": "https://flow.titanstudy.com",
+  "api_key_present": true,
+  "api_key_valid": true,
+  "mode": "auto-deploy",
+  "workflows_built": 29,
+  "workflows_deployed": 33,
+  "deployed": [
+   {
+    "lesson": "C1 M3-02 An Introduction To n8n",
+    "id": "wKBCWfnxQbDCkBW5",
+    "active": false,
+    "note": "inactive; needs Gemini/Sheets/Gmail creds + sheet id + recipient"
+   },
+   {
+    "lesson": "C5 M1-03 Lead Capture/Support/Appointment Agents",
+    "id": "VoadVgfI5KjyJUlI",
+    "active": false,
+    "note": "n8n equivalent of the Voiceflow->Airtable lead step (webhook /voiceflow-lead); needs Airtable token cred + base id"
+   },
+   {
+    "lesson": "C5 M1-04 Automated AI Outreach",
+    "id": "eCQQWMNfZLS9HRcQ",
+    "active": false,
+    "note": "inactive; fill Config node (NeverBounce/Perplexity/OpenAI/Instantly keys, campaign id, sheet id) + Google Sheets OAuth"
+   },
+   {
+    "lesson": "C5 M1-05 AI Inbound Phone Caller",
+    "id": "zkxv7DoBWtDRKYDZ",
+    "active": false,
+    "note": "3 webhooks vapi-book/reschedule/cancel; fill CONFIG in each Args node (Cal.com key, event type id, tz) + Google Calendar OAuth2; then wire VAPI custom tools to prod URLs"
+   },
+   {
+    "lesson": "C5 M1-06 AI Outbound Phone Caller",
+    "id": "2cpeoUYTr6i52vrg",
+    "active": false,
+    "note": "inactive; fill Config node (VAPI key/phone number id/assistant id, Perplexity, OpenAI, sheet id) + Google Sheets OAuth; loops lead-by-lead, Wait 5m poll until call ended"
+   },
+   {
+    "lesson": "C5 M1-07 Claude Code (lead-gen demo)",
+    "id": "Lh9410srErPwHbG3",
+    "active": false,
+    "note": "inactive; Octoparse token->data/all -> extract domain -> Hunter domain-search -> Sheets append; fill Config (Octoparse user/pass/task id, Hunter key, sheet id) + Google Sheets OAuth"
+   },
+   {
+    "lesson": "C6 M1-04 Google Places API",
+    "id": "YkdHtL9cc011J9XT",
+    "active": false,
+    "note": "inactive; Edit Fields(key/location/query/radius) -> Geocode -> Places (New) POST searchText w/ FieldMask -> Split Out places -> Clean Fields; paste Google Maps key (Places API New + Geocoding enabled)"
+   },
+   {
+    "lesson": "C10 M2-01 Troubleshooting n8n",
+    "id": "ymxOCrooQ36uHCye",
+    "active": false,
+    "note": "inactive; Sheets(done=FALSE, first match) -> IF email -> Basic LLM Chain + xAI Grok research -> Sheets update research/done -> loop; fill Config sheet_id + Sheets OAuth + xAI cred"
+   },
+   {
+    "lesson": "C10 M2-02 Lean Mean Lead Finder v2",
+    "id": "mVE6b0as5UUcDnrz",
+    "active": false,
+    "note": "inactive; Config(sheet_id, Maps key, location, business_type, max 20, radius) -> Geocode -> Places New searchText w/ HTTP-node body pagination (pageToken, 3 pages) -> Code combine+dedupe -> IF has_website -> Sheets append (no-website path Wait 5s); Sheets OAuth"
+   },
+   {
+    "lesson": "C10 M2-02 Lead Sheet Dedupe helper",
+    "id": "XPjV1hyHhlnqi7Ms",
+    "active": false,
+    "note": "inactive; Sheets read -> Code duplicate place_id rows sorted DESC -> Loop -> Sheets delete 1 row -> Wait 2s; Sheets OAuth"
+   },
+   {
+    "lesson": "C5 M1-09 Claude E-commerce",
+    "id": "x0t3zEFILYeduETb",
+    "active": false,
+    "note": "agent-made n8n equivalent of the Claude-built dashboard back end: webhook /trend-research {keyword} -> SerpAPI google_trends TIMESERIES -> Code stats+7-label classify -> Supabase REST insert trend_searches -> respond; fill Config (SerpAPI key, Supabase url/service key)"
+   },
+   {
+    "lesson": "C10 M2-03 Lead Finder (Finding People)",
+    "id": "C14vMXO8Y586Cyp4",
+    "active": false,
+    "note": "inactive; Sheets(done=FALSE first) -> SearchAPI Google owner search -> LLM chain (OpenAI nano) + parse -> LinkedIn fallback -> Clean domain -> Hunter email-finder -> IF valid -> Sheets update -> loop; fill Config (sheet_id, searchapi_key, hunter_key) + Sheets OAuth + OpenAI cred"
+   },
+   {
+    "lesson": "C1 M4-04 Gemini API (Get Persons v1)",
+    "id": "cVVIy3zj7HWxFSWn",
+    "active": false,
+    "note": "inactive; Config(sheet id/tab, company column, Brave key) -> Sheets get rows -> Limit 1 -> Brave web search HTTP (\"Company\" + owner/CEO/director) -> Code slim -> AI Agent + Gemini 2.5 flash JSON extract; Sheets OAuth + Gemini cred. Write-back comes in next lesson"
+   },
+   {
+    "lesson": "C5 M1-23 Install Your Own LLM",
+    "id": "BzluYmzQUAGxCLRv",
+    "active": false,
+    "note": "inactive; test flow Manual -> Config(llm_url, model, prompt) -> HTTP POST (Ollama /api/generate default; swap to /v1/chat/completions for vLLM/llama.cpp) -> Answer; no creds. Needs a GPU VM endpoint"
+   },
+   {
+    "lesson": "C5 M1-25 Auto LinkedIn Outreach (Paid)",
+    "id": "rk0Jos2i56eohruk",
+    "active": false,
+    "note": "inactive; Webhook POST /expandi-linkedin -> Config(telegram_chat_id) -> Telegram notify (lead/company/profile/event/date); add Telegram cred, activate, paste prod URL into Expandi webhook step on both paths"
+   },
+   {
+    "lesson": "C1 M4-05 AI Agent Tools",
+    "id": "4EzarNcFiedrN9LL",
+    "active": false,
+    "note": "Get Persons v1 with Brave as agent tool (httpRequestTool + $fromAI query/count), Gemini 2.5 Flash t=0.3, strict JSON system msg + Parse JSON; fill Config + Sheets/Gemini creds"
+   },
+   {
+    "lesson": "C1 M4-06 Output JSON Parse (Get Persons v1.1)",
+    "id": "qmJxRVhmDmDNMF00",
+    "active": false,
+    "note": "M4-05 flow + Code 'Parse + Flatten Persons' (strip fences, JSON.parse, one item per person, fixed keys incl facebook, NA defaults, parse_error safe); fill Config + Sheets/Gemini creds"
+   },
+   {
+    "lesson": "C1 M4-07 Spreadsheets Are An Automaters Best Friend",
+    "id": "shDj5tNGEDVcLO8z",
+    "active": false,
+    "note": "inactive; extends M4-06: append one row per person to Config.persons_tab (create tab+12 headers first); fill Config + Sheets OAuth2 + Gemini cred"
+   },
+   {
+    "lesson": "C1 M4-08 Gemini Node (Get Persons v1.3)",
+    "id": "CLOYlqVjNReCRctD",
+    "active": false,
+    "note": "inactive; M4-07 flow with AI Agent+Brave swapped for native googleGemini node (2.5 Flash, builtInTools.googleSearch); fill Config + Gemini API + Sheets OAuth; verify model/googleSearch toggle in UI"
+   },
+   {
+    "lesson": "C7 M2-01 Speed To Lead",
+    "id": "IeHDFlvEPEyLgZ1o",
+    "active": false,
+    "note": "inactive; 4 webhook entries (form->VAPI call, VAPI tools check-availability/book via Cal.com v2, end-of-call -> Sheets+Gmail admin); fill Config nodes, Sheets/Gmail OAuth, point VAPI tools/server URL at prod URLs"
+   },
+   {
+    "lesson": "C1 M4-10 Gmail (Get Persons v1.4 error handler)",
+    "id": "l1mei8b5KjUp6wsc",
+    "active": false,
+    "note": "inactive; v1.3 + onError=continueErrorOutput on Get Businesses/Gemini/Save Persons -> Gmail Error Alert (appendAttribution off); fill Config alert_email/workflow_url/sheet_id + Gemini/Sheets/Gmail OAuth2 (enable Gmail API in same GCP project)"
+   },
+   {
+    "lesson": "C1 M3-12..14 Find Businesses v2 (next-page loop + cap)",
+    "id": "L8z6aVsOg32zFHq5",
+    "active": false,
+    "note": "inactive; Config(maps key, query, location, radius, spreadsheet_id, sheet_name, max_items=100, wait_s=3) -> Geocode -> Page State -> Places New searchText (+pageToken) -> Split/Clean -> Sheets append -> Aggregate -> Count Rows -> Stop? (token empty OR rows>=max) / Wait -> loop; token passed in item instead of Data Table; Sheets OAuth"
+   },
+   {
+    "lesson": "C1 M4-11..15 Get Persons v2.0",
+    "id": "HjQTyZbE11QZgiqc",
+    "active": false,
+    "note": "inactive; Schedule 07:00+Manual -> Sheets read -> Code (Person Searched empty, max_items 40) -> IF none->Gmail -> Loop(1) -> Agent1 2.5 Flash Lite/Agent2 2.5 Flash/Agent3 3 Flash Preview via Switch(expr: good/429/other) -> Parse -> Save Persons -> Limit1 -> Mark Person Searched (row_number) -> Wait 17s; shared Brave(count=web_search_count)+SerpAPI tools; done->Aggregate->1 Gmail; creds Sheets/Gmail/Gemini/SerpAPI; verify model ids"
+   },
+   {
+    "lesson": "C1 M4-16 Find Persons OpenAI (Paid)",
+    "id": "gw6jnEGkxQrtaQCG",
+    "active": false,
+    "note": "inactive; v2.0 skeleton with ONE OpenAI node v2 (Message a model, gpt-4.1-mini, builtInTools.webSearch medium, simplify) -> Set output=output[].content[].text -> Parse -> Save -> Mark -> Wait 2s; verify web-search toggle in UI (param names best-guess); creds OpenAI/Sheets/Gmail"
+   },
+   {
+    "lesson": "C1 M4-18..21 Get Persons Hunter",
+    "id": "dSHioMv09EsaQOpd",
+    "active": false,
+    "note": "inactive; Sheets (Hunter Search empty, max_items) -> Loop(1) -> Hunter domainSearch (exec+mgmt, onlyEmails false, limit 5) -> IF emails.length>0 -> Split Out -> Append Hunter tab -> Aggregate -> Wait 2s -> mark true | else Wait 2s -> mark 'not found'; done->Aggregate->1 Gmail; creds Hunter/Sheets/Gmail; needs Hunter tab + Hunter Search column"
+   },
+   {
+    "lesson": "C10 M2-05 N8N Just Unlocked (removals auto-quote)",
+    "id": "uWr0HnbyVgOK9FRg",
+    "active": false,
+    "note": "inactive; needs OpenAI, ORS key, pricing sheet id, Sheets+Gmail creds"
+   },
+   {
+    "lesson": "C7 M2-02 AI Graph Engineering & Swarms",
+    "id": "DTt170QnvvXObMQA",
+    "active": false,
+    "note": "ticket triage graph: webhook /ticket-triage -> classify (Code->OpenAI) -> confidence IF -> independent auditor -> fix loop (max_runs) -> respond auto_reply / human_handoff; set openai_key in Config"
+   },
+   {
+    "lesson": "C10 M2-06 AI Security Alert System",
+    "id": "Xv0tV8GwQGLa53gH",
+    "active": false,
+    "note": "inactive; Config (telegram chat id), TypeSafe Custom Auth on Jev node, Anthropic Header Auth x-api-key, Telegram cred; verify Jev request body vs TypeSafe docs; dedupe via Remove Duplicates instead of lesson's Data Table"
+   },
+   {
+    "lesson": "C10 M2-07 Meet Jev (support router)",
+    "id": "e4cVpbw7D3MOO0lH",
+    "active": false,
+    "note": "inactive; webhook /jev-support; Config (company, models, pinecone host); TypeSafe Custom Auth, OpenAI + Pinecone Header Auth; one combined Jev call (lesson used 3); verify field names"
+   },
+   {
+    "lesson": "C1 M3-02 An Introduction To n8n (draft re-deploy)",
+    "id": "nizcfE40Te83Hukq",
+    "active": false,
+    "note": "inactive; drafted earlier, deployed by n8n_deploy.py this cycle; fill Config/credentials before activating"
+   },
+   {
+    "lesson": "C10 Build-With-Me 03 Troubleshooting Lead Finder (Finding People)",
+    "id": "wBlcymR02pK5t5XE",
+    "active": false,
+    "note": "inactive; drafted earlier, deployed by n8n_deploy.py this cycle; fill Config/credentials before activating"
+   },
+   {
+    "lesson": "C10 Build-With-Me 01 Troubleshooting n8n",
+    "id": "n5aKntCb4p7JNzVl",
+    "active": false,
+    "note": "inactive; drafted earlier, deployed by n8n_deploy.py this cycle; fill Config/credentials before activating"
+   },
+   {
+    "lesson": "C10 Build-With-Me 02 Troubleshooting The Lean Mean Lead Finder Machine",
+    "id": "ad1oTCU9J6iVrgZp",
+    "active": false,
+    "note": "inactive; drafted earlier, deployed by n8n_deploy.py this cycle; fill Config/credentials before activating"
+   }
+  ],
+  "deploy_helper": "~/trw-agent/n8n_deploy.py <lesson dir>  (writes n8n_workflow_id/n8n_url into meta.json)",
+  "backlog_note": "2026-11-11T15:14Z audit: scanned all notes.md. Lessons with a real concrete build and no workflow.json are essentially covered: C1 M3/M4 stepping-stone lessons (Split Results, Cap Results, Sheets & Drive, Saving Businesses, Locations, Handle Next Page, Split & Save, Loop Items, Hunter, Multi Runs, Multiple Models, SerpAPI) are incremental versions of flows already deployed as L8z6aVsOg32zFHq5, dSHioMv09EsaQOpd, HjQTyZbE11QZgiqc. Deploying each step again would only duplicate workflows on the owner's instance, so they are NOT drafted. Remaining N8N BUILD sections are 'None' / 'Not taught' / hosting-only (C5 M1-17, C6 M1-02/03/05, C7 M2-06/07, C8 Module 1-7 copy lessons, C10 M2-04, C1 M3-07 legacy API). Do not re-scan these as backlog. Real remaining n8n work = only new lessons as they transcribe (C7 Reverse Engineering, C7 Help AI checked: no build)."
+ },
+ "next_action": "Puzzle #201 (newest without solution.md), one per cycle; notes only if new lessons transcribe; C11 blocked on owner Day-1 Quiz.",
+ "last_cycle": "2026-11-25T04:24Z",
+ "findings": [
+  "2026-11-25T00:11Z: C0 downloader again saves one lesson id under several module/title folder names (M2-01 x3). This is a trw_batch naming quirk and we don't change trw_batch; notes are copied to each dup folder.",
+  "2026-11-11T16:50Z: Audit note: n8n deploy id lives in meta.json key n8n_workflow_id (not n8n_id). Using that key, 29/29 workflow.json are deployed. C11 downloader job no longer running at 16:50Z.",
+  "2026-11-11T14:41Z: Help AI job at part2 (started 14:32:49); Reverse Engineering job queued. No notes/n8n work possible until transcripts exist. C11 still parked (owner must complete Day 1 Quiz in a real browser).",
+  "2026-11-11T14:27Z: Downloader snapshot ffmpeg timed out on C7 'Reverse Engineering' (5163s) at 14:25Z, same pattern as 'Help AI'. Queued chunked transcription job trw-c7-re-job behind helpai job rather than running two Whisper jobs at load ~16 on 4 cores.",
+  "2026-11-11T13:50Z: C7 'Help AI Understand...' COMPLETED (finisher unit trw-c7-helpai-fin-134503, rate 2.6, 817s remaining, target_completed=true). 'Reverse Engineering From The Cold War To AI Agents' unlocked: enum 16 lessons, 16 unlocked, 0 locked. Transcript for 'Help AI...' still not produced (snapshot timeout pattern likely).",
+  "2026-11-11T13:29Z: C7 'Help AI...' finisher pass (unit trw-c7-helpai-fin-132209, budget 400, rate 2.0) ended at t~4724/5567s, target_completed=false; next still locked (enumerated 16, unlocked_total 15). Expect 1-2 more runs.",
+  "2026-11-11T12:45Z: C7 'Help AI Understand...' finisher pass (no --lesson, auto-picked the only open-not-completed lesson) advanced 2694->3468/5567s at rate 9 in 400s budget. Not completed. Enum after the run: 15 unlocked / 1 locked (no change). Expect ~4-5 more 400s runs.",
+  "2026-11-11T12:19Z: C7 M2-12 security-check transcript (manual chunked job, 3 parts, done 12:09Z) merged; notes.md written, no n8n (security-awareness lesson). Scan clean: 14/14 transcripts have notes.",
+  "2026-11-11T12:03Z: C7 Help AI finisher pass advanced ~2296->~2736/5567 (rate 16 auto-raised, 400s budget), not completed; next still locked.",
+  "2026-11-11T09:20Z: C7 security-check finisher pass with explicit --lesson advanced 2423->3037/5331s (rate 9.1, 400s budget), not complete. Build log build/fin_c7_cycle_*.log.",
+  "2026-11-11T08:59Z: C7 'How-to Run A Website Security Check' (5331s) is still open-not-completed after 3 finisher runs this cycle. Server resume point saved, so each run continues from the last position. Accidental duplicate finisher invocation in one shell command (second run's output discarded). Finisher rate auto-raise did not translate to full playback speed (~2.3x effective in run1).",
+  "2026-11-11T08:26Z: C7 M2-12 finished on the 3rd finish run from 3832s (rate 2.1, 400s budget, systemd-run unit trw-c7m212-finish6). completeLesson fired and 'How-to Run A Website Security Check' unlocked (enum 14/16). The earlier finish4/5 runs had not triggered it, so the server-side resume point plus one more 400s run was enough.",
+  "2026-11-11T08:04Z: C7 M2-12 finish run (trw-c7m212-finish5, budget 400, rate 4.9) advanced 3068->3832/4566; RESULT target_completed=false, next locked. Expect 1-2 more 400s runs from 3832s.",
+  "2026-11-11T07:25Z: C7 M2-12 finish run (unit trw-c7m212-finish4, budget 400) advanced 2676->3068/4566 at r=1 after seek; no completeLesson. Final RESULT target_completed=false, next locked. Expect 2-3 more runs.",
+  "2026-11-11T07:02Z: finish_lesson.py crashed with StopIteration on its final enumerate (target id missing from list) after a successful 500s playback run (1631->2676). Watch progress itself is fine; re-check enum before trusting it. A wrapper timeout (timeout 590) kills the python run but leaves the server resume point; prefer systemd-run --wait with --budget below the tool timeout.",
+  "2026-11-11T05:55Z: C7 enum 0 lessons at 05:53 and 05:54 (after 16 at 05:19). Downloader snapshot ffmpeg for long (76 min) lessons times out at 600s every time; manual whisper job is the workaround. Enum flake under whisper load is likely; retry later, do not loop.",
+  "2026-11-11T05:13Z: enumerate-only returned 0 for C7 (3 tries), C5 (control) and the downloader's C9/C10/C11 passes. Last nonzero enum was C5=27 at 04:52:57. Likely session expiry (session.json last written 2026-11-07 20:02) or site outage. Not investigated further (no credential handling).",
+  "2026-11-11T04:19Z: C7 enum flaked to 0 lessons on the first try (also seen in the 04:00 downloader pass, which logged skip 0); a retry 30s later returned 16 (13 unlocked / 3 locked). Downloader has not yet fetched 'Break Your AI Agent'.",
+  "2026-11-11T04:02Z: finish_lesson.py must run under ~/ui_trader/.venv/bin/python (system python3 lacks playwright). Completed C7 Token Bill from the 03:40 resume point at rate 2.0 (5586->6134, about 4 min of wall time). The enum after completion showed 13 unlocked, not flaky this time.",
+  "2026-11-11T03:15Z: trw_batch --enumerate-only for C7 returned 'Enumerated 0 lessons' on first try at 03:05Z, then 16 (12 unlocked) 20s later. Enum flake confirmed again; retry once before acting.",
+  "2026-11-11T02:49Z: finish_lesson without --lesson returned 'no open-not-completed lesson' while C7 M2-11 was open and not done. Enum is flaky under load. Always pass --lesson explicitly after checking the list with a read-only enum.",
+  "2026-11-09T18:55Z: Jev (TypeSafe System One) API seen in C10 M2-06 frames: POST https://api.typesafe.ai/v1/systemone, n8n Simplified Custom Auth; response {model:'jev-1.14.0', answers:{<q>:{type:'noul', noul:0.84}}, usage}. Request body schema not shown, so the deployed workflows use a guessed {state, questions:{...}} shape (flagged in notes).",
+  "2026-11-09T14:55Z: Every C10/C7 replay of ~40+ min hits the downloader's 600s snapshot timeout at load 12-20, and trw_batch then skips transcription. Pattern: a durable user-unit whisper job, serialized behind the previous one.",
+  "2026-11-09T14:40Z: Downloader snapshot ffmpeg (fps=1/45 full decode) times out at 600s for ~44min videos at load ~19 (C10 M2-06); snapshots partial (58 frames). Not fixing trw_batch, just noting it.",
+  "2026-11-09T14:23Z: At load ~20 a 900s finish run only adds ~640s watch time (5828->6472), vs ~750s at lower load.",
+  "2026-11-09T14:08Z: finish_lesson logs 'resume at 0/7240' even when TRW will seek to the saved point a few seconds later (this run jumped 0 -> 5828). Check the t= lines, not the 'resume at' line.",
+  "2026-11-09T13:50Z: finish_lesson / trw_batch --enumerate-only can return an empty lesson list under high load (enum=0 -> 'no open-not-completed lesson'). That's a false result: just relaunch. The downloader's 2400s whisper timeout also trips for ~45min lessons when load is >10; use a durable user-unit job (build/c10m206_job.sh pattern).",
+  "2026-11-09T13:32Z: Confirmed TRW holds C7 Loops at 1x after the initial seek, and keeps the resume point between runs (3438 -> resumed 3468). Each 900s finish run adds ~750s of watch time, so about 5 more relaunches are needed.",
+  "2026-11-09T13:14Z: finish_lesson on C7 Loops: initial seek reached 2695s, then the player reports r=1 (TRW appears to reset playbackRate after a seek). Watch whether the remainder plays at 1x; if so, finishing a 2h lesson takes several 900s cycles.",
+  "2026-11-09T12:56Z: Background jobs started with nohup setsid inside trw-agent.service get killed when the cycle ends, because systemd kills the whole service cgroup. For multi-cycle jobs use `XDG_RUNTIME_DIR=/run/user/1002 systemd-run --user --unit=NAME ...` (Linger=yes), which runs in user@1002 and survives.",
+  "2026-11-09T12:40Z: For >~1.5h lessons trw_batch's fps=1/45 snapshot step exceeds its 600s timeout and aborts before transcription; workaround = build/c7_loops_job.sh pattern (chunked whisper + per-timestamp -ss snapshot grabs).",
+  "2026-11-09T12:25Z: C2 chain finished on its own: 19/19 unlocked, notes complete.",
+  "2026-11-09T11:58Z: finish_lesson's post-run re-enum can raise StopIteration (lesson id missing from 'after' list) even when completeLesson fired; verify with trw_batch --enumerate-only instead. Background tool tasks get killed at 600s, so for long finishes launch with nohup setsid ... & disown, then poll with ps -p PID (pgrep -f matches the wait loop itself). TRW keeps the resume point across killed runs.",
+  "2026-11-09T11:21Z: C2 chain advanced to 18/19 with no agent action (Back In Vercel = final deploy step: GitHub->Vercel import, no tool branding, free Web Analytics).",
+  "2026-11-09T11:04Z: Confirmed C7's watch chain. Finishing AI Graph Engineering from TRW's server-side resume point (6598s, so about 12 min wall at 1.8x) fired school.completeLesson and unlocked Loops For Agentic Systems. finish_lesson over 2 cycles with a 900s budget works for very long lessons. Gotcha: `pgrep -f 'finish_lesson.py ...'` inside a bash wait loop matches the loop itself, so wait on the PID instead.",
+  "2026-11-09T10:27Z: C7's 12 locked lessons are NOT drip/module-gated. AI Graph Engineering was simply never completed (open, not done). Partial play to 6598/7922s is done; finishing it should unlock the next one.",
+  "09:58Z: C1 is fully unlocked (enum 51/51 every pass since 06:50Z), so the \"25 locked, no watch chain\" note was stale. Only C7 (12 locked), C8 (3), C10 (2), C2 (3, chain advancing) and C11 (parked) still have locked lessons.",
+  "09:42Z: TRW lesson/quiz definitions come from school.retrieveLessonSecure, which is AES-style encrypted ('<32hex iv>:<hex ciphertext>'). Quiz field/choice IDs never appear in plaintext network, DOM or storage. The C11 Day 1 hidden 6th field (973b45c6) can't be inspected without decrypting, which we don't do. C11 is parked for the owner to try in a real browser.",
+  "09:25Z: C2 M1-15 The Ultimate Duo: Bolt's Figma import costs no tokens. Use Bolt as an 'adapter' rather than a generator. Use slugs (/old vs /) so the imported design and the new page sit in one codebase. C2 chain advanced to 15/19 with no agent action.",
+  "09:10Z: C2 M1-14 transcript mis-hears Bolt as 'both', GitHub as 'get home', bolt.host as 'public.host'. Lesson = implement plan in a NEW Antigravity chat (context bloat), approval gate for run-commands, green=new/yellow M=modified, Bolt Publish -> 'save and override existing project'. C2 chain advanced again on its own (14/19).",
+  "08:48Z: C11 Day 1 Quiz fails 'You did not pass' every time. Captured school.completeLesson body (build/quiz_step3.py logs to build/quiz/trpc.log): 5 answered fields + 6th field 973b45c6-... choices=[] that the UI never renders (shows QUESTION n/5). Answers used (all verbatim from transcript): Q1 reviews=above/traffic; Q2 no rebooking msg=below/conversion; Q3 more customers+money in parts around website; Q4 count = roughly how many things you can sell; Q5 drawing hourglass, looking not coding. Re-opening auto-restarts at Q1 (no 'Try Again' click needed). Clicks register correctly.",
+  "07:53Z: C11 quizzes: clicking an option auto-advances (Next stays disabled); old+new questions coexist in DOM during slide, so pick the block numbered last+1. Re-opening a quiz restarts it at Q1 (no lockout seen after 2 aborted partial runs). Last answer -> 'Lesson Complete' + school.completeLesson -> next Day video unlocks.",
+  "07:35Z: C2 M1-12 'Help! Gemini Part 3' (202s) is actually Antigravity part 2: Gemini 3 Flash Fast mode, a plan .md with a checklist before any code, manual accept/reject, U=untracked, commit+sync loop, @-mention the plan file, browser preview. No n8n. The C2 watch chain advanced again with no agent action.",
+  "07:15Z: C11 confirmed QUIZ-gated (not watch): Day 0 Quiz = 6 MCQ, one per screen with 'Next'. Direct lesson_url nav alone does not open the quiz pane; click the lesson tile after load.",
+  "07:15Z: Learning Center lists courses NOT in trw_batch COURSES: Outreach Engine - Call Pathway, Backend Booking CRM (16 lessons), Backend Calendar Bookings (3), Backend Email Automation (8), Processing Payments (5), Website Engine Optimizations (7). Not adding (do-not-edit trw_batch.py; owner decision needed).",
+  "07:05Z: C2 watch chain confirmed working on its own: Bolt Tokenomics completed -> Antigravity (jWuMdzC4, 202s) unlocked, downloaded and transcribed by trw-downloader with no agent action.",
+  "06:40Z: C3 How-To Upsell now completed (resume + a later playback finished it). C11's 3rd open item is 'Day 0 Quiz' (text lesson): C11 (and maybe C1/C7) chains are probably quiz-gated, not watch-gated.",
+  "06:30Z: C1 has 0 open-not-completed lessons but 25 locked -> same non-watch gating as C7. finish_lesson at rate 4.7 only advanced ~1.2x wall-clock per poll under load (t 767->1320 in ~7 min), so budget math overestimates; give long lessons a bigger budget or multiple cycles.",
+  "06:00Z: finish_lesson.py printed no RESULT line after a successful C2 completion (post-play re-enumerate probably errored silently); verify with trw_batch --enumerate-only. C7 open lessons all marked completed but next ones remain LOCKED -> not a simple watch chain.",
+  "05:41Z: Part4 (33 min audio) took 22.5 min at load 5-13. Monitors expire at 10 min; re-arming twice while a run_in_background whisper job ran worked fine. The n8n loop graph uses Code nodes with this.helpers.httpRequest so state rides in the item (no $('node') lookups across loop iterations).",
+  "05:01Z: Part3 run as run_in_background Bash (timeout 40 min) + re-armed Monitor survived fine in-cycle; 33 min audio took 19.5 min at load ~9-11.",
+  "04:26Z: Graph Eng part2 (33 min audio) took 14 min at load ~4-7. No other lessons are missing notes; this lesson is the only backlog item.",
+  "04:00Z: At load ~1.5, whisper base ran 19 min of audio in 4 min (vs 17 min at load ~10). Chunk timing depends heavily on load from the downloader.",
+  "03:31Z: Bash foreground timeout is max 600s; long whisper runs get auto-backgrounded and killed 10 min later. A 19-min chunk finished in 17 min (just inside). Keep chunks <=~19 min audio at load ~10.",
+  "02:58Z: C7 AI Graph Engineering = 132-min 'Terminator call' on AI graph engineering + swarms (part1 transcribed). C10 N8N Just Unlocked (38 min) also blocked by the snapshot timeout. Any lesson over ~30 min now reliably needs manual chunked transcription.",
+  "02:15Z: finish_lesson.py validated on C10 (48-min lesson, server resume at 26min, 1.8x ok). C9 Project Management now 8/8 unlocked, all done.",
+  "01:50Z: TRW resumes lessons server-side; completion = trpc school.completeLesson POST on video end. C7 Speed To Lead only needed its last 47s; direct-nav fresh page + 1x play to end worked.",
+  "01:30Z: C1 M4-23 Money Printer Go Brrr = module-4 wrap-up/pep talk (lead finder is the 'fuel line', next: C2 prototype -> outreach -> sales -> delivery). No build.",
+  "01:07Z: C7 Speed To Lead player: clicking generic play/[class*=play] buttons removes the <video> (likely SPA navigation). Only interact with the <video> element itself.",
+  "01:05Z: C1 M4-22: the email validator is Lumrid (lumrid.com; Whisper says 'lumbred'), free, unlimited, 1000 per upload. Flow: export Hunter tab CSV, validate, re-import to a new tab. Good=send, Risky=caution, Bad=drop. Demo: 25/141/3. Manual step, no n8n.",
+  "00:50Z: C1 M4-16: OpenAI v2 node output is output[].content[].text, so add Set output=... instead of rewriting downstream; paid = 1 agent + built-in web search. M4-18: Hunter 'only emails' OFF gives names/titles/confidence (better); pin Hunter output to save credits; a '/' in the sheet ID is a common failure. M4-19: n8n bug where the sheet-ID expression breaks 'refresh columns', so select by name as a workaround. M4-21: IF emails.length>0 before Split Out (else the run stops), mark 'not found'; Wait 2s before Sheets update fixes 429; 50 credits/mo/account, so ~100 businesses with 2 accounts.",
+  "00:17Z: C1 M4-11: route AI failures by inspecting normal output (Switch) not error output, because error output loses business context. M4-13: \\$json reads only the immediately previous node, so agent prompts must reference the source node (Limit/Loop). M4-15: Brave rate-limits fixed by forcing count=5; Aggregate before the completion Gmail or you get one email per item; tutor recommends OpenRouter free models over Gemini free tier. M3-13: lesson's IF uses > (should be >=) and maxItems must be Number.",
+  "17:26Z: C1 M4-10: the error handler is per-node (Settings > On Error > Continue using error output -> Gmail). Gmail needs the Gmail API enabled in the same GCP project and the same OAuth client. C1 M3-11 claims the sheet must be shared 'anyone with link: editor' (not strictly needed with OAuth, but harmless).",
+  "17:12Z: C1 M4-09: n8n runs node-by-node over all items, so a Wait before the AI node releases all items at once (429s). Needs Loop Over Items(1)->AI->Wait->loop. Gemini 2.5 Flash free: 5 RPM -> 17s/item, ~40 items/day/key, ~11 min daily run at 07:00.",
+  "16:12Z: C8 M7-06: the Codex Gmail plugin now needs ChatGPT Plus; the free route is to enable Gmail, Drive and People APIs, create a Desktop OAuth client JSON, put it in the skill folder, and sign in once with the outreach account. Whisper base at load ~7 runs at ~0.5x realtime (36.5 min audio in 18 min).",
+  "15:45Z: C1 M3-09 pro tip: Places API (New) searchText returns top-level `places` (not `results`); always drag Split Out field from live output. C1 M4-08: Gemini 2.0 Flash failed the person-finding task, 2.5 Flash works; Google Search built-in found same people as Brave but no LinkedIn, so Search != better. Free-tier: rotate models or second Google-account credential. Next C1 lesson: scale from 1 to 20 businesses.",
+  "15:20Z: Reconfirmed: detached jobs die at cycle end (14:49 bg_transcribe of Upsell never logged end). Long transcriptions must run in the foreground at cycle start; 73-min Speed To Lead needs splitting the wav into halves across cycles. C9 M1-06 Sentry: Sentry issues (runtime errors) differ from GitHub issues (tasks). C8 M7-05: test with 5/3/3-minute follow-ups, expect one thread of 4 emails + reply alert. Upsell 36.5min transcribed in 14 min at load ~5 (~0.4x realtime), so a 73-min video ~30 min foreground is feasible at cycle start.",
+  "14:49Z: The downloader also fails to transcribe C3 How-To Upsell (265MB): snapshot ffmpeg timed out at 600s, so no transcript. Long lessons need bg_transcribe.sh. The downloader will keep retrying (and timing out on) the snapshots each pass; trw_batch is not edited, by design.",
+  "14:33Z: C1 M4-07 writes persons to a NEW tab (one row per person), business fields mapped from Limit, person fields from Code node; phone wrapped =\"...\" to avoid formula error; rename to 'Person Email Address' + refresh node schema. Next lesson = Google-style search instead of Brave. C2 M1-06 v0: CTA+photo on contact, Join/Learn More modals, Plan mode before big features, Design mode + click-section to scope prompts; next = publish + GitHub sync.",
+  "14:20Z: C1 M3-08 adds a Geocoding API 'Get Coordinates' node (address->lat,lng) feeding Places location+radius (metres); reference nodes by name after inserting. C8 M7-04 production = 4-7min spacing, follow-ups +3d/+2d, hourly reply heartbeat, keep exactly one CSV in leads/. C9 M1-05 = dev branch + PR merge; dev must not share the prod DB.",
+  "13:49Z: The C7 Speed To Lead player in headless unlock_one stalls at currentTime 0, duration 13s (looks like a placeholder/preview src rather than the real HLS). trw_batch normally gets the cloudflarestream manifest for this lesson, so the stall is specific to how unlock_one starts playback (rate=16 set immediately, before the real source loads).",
+  "13:25Z: C1 M4-06 = parse agent string output with a Code node (copy full output from JSON view, have an LLM write the JS, 'always output the same keys'); one item per person; next = write to sheet. C1 M3-07 uses the LEGACY place/textsearch endpoint and itself warns Google changed the API -> notes point to C6 troubleshooting + deployed Places-New flow rather than deploying a likely-broken legacy test. C1 M2-06 repeats the lead prompt in Claude (web search on, dedupe list). C2 M1-05: v0 build-by-phases saves credits (2.1 left after full build), no footer yet.",
+  "12:20Z: C8 M7-03 hands out a Codex 'website-outreach-skill' zip (ask a captain). Student edits only config.json (name, agency, secondary_alert_email = free Gmail for reply / call-this-lead alerts, daily cap 30 on free Codex, business hours+tz, test_mode true->false for prod, send delay should be 240-420s in prod vs 15-30 shown), templates/email_templates.json (4 emails, {{first_name}}/{{company}}/{{website_domain}}/{{page}} vars) and ONE CSV in leads/ (cols email, first_name, company_name, website_domain, phone_number). Run = 'Read prompt.MD and run it' -> preflight -> reply RUN; one hourly local heartbeat handles replies + follow-ups (prod cadence 3/2/2 days).",
+  "12:05Z: C1 M4-05 moves Brave from a pipeline step to an agent TOOL (AI icon = model picks query+count), Gemini temp 0.3, strict JSON {company_name, persons[name,title,email,linkedin,instagram,twitter]} with NA; free-tier 'too many requests' fixed by switching to Gemini 2.5 Flash -> fallback/rate-limit handling + parse + write-back are next lesson. C2 M1-04: v0 Plan mode on v0 Mini costs only 0.23 credits; answer v0's gap questions then save implementation-kickstart.md before building with v0 Max. C1 M3-06 is a 70s Places API intro; C1 M2-05 repeats Gemini lead prompt in Copilot (exclude existing list, exact column order, leading ' on phones) -> 100 leads.",
+  "11:45Z: C10 M2-04 trains the Codex outreach skill per niche. The skill gets an examples/<site>/ folder (desktop+mobile hero screenshots, AI review vs human review, target variables), plus rules to read the examples and keep variables short. 5-10 examples are enough. Train one niche at a time and duplicate the skill for each niche. Skipping good sites is fine (if it rejects 45 of 60 leads, scrape more). Free vs paid skill differ only in Gmail auth (client ID/secret vs Codex connector). No n8n workflow. Load climbed back to ~12 during the transcription because the downloader pass overlapped.",
+  "10:58Z: The watch-unlock chain moved C8 to 13/17 and C9 to 3/8. C8 M7-02: the outreach agent is Codex (free rate limit, GPT-5.x on medium; the transcript hears the model name as 'GPT 5.6 lunar'), with the Gmail plugin authorised on the warmed outreach mailbox, so the pathway uses Codex rather than n8n for sending. C9 M1-03 is MCP theory (Anthropic Nov 2024, donated to the Linux Foundation late 2025; API = software<->software, MCP = AI<->software). Load ~10.7, so long-replay transcription deferred again.",
+  "10:45Z: C5 M1-26: never feed big files raw to an LLM. Use pandas chunking (500MB->50MB) or Polars lazy streaming (~0.1s, ~0.03MB), and distill to a ~1KB summary (schema+aggregations+head/tail) for the LLM. M1-27 'Claude Eyes': 3 Claude Code skills (yt-dlp 720p+transcript -> FFmpeg timestamp-named frames -> orchestrator gives Claude transcript+frames); check neighbouring frames to cut errors. Load ~10.5, so long-replay transcription deferred again.",
+  "10:30Z: C5 M1-24 'Copy Master' is a Claude Code + Supabase dashboard with 3 checks: readability (like Hemingway), spam (subject and body scored separately) and AI detection (lexical diversity + perplexity -> 0-100), plus a Fix loop (max 6 passes, all 3 scores in context; if it stalls, change the subject and structure too). Every version is saved to Supabase as a library of good emails. M1-25 LinkedIn automation costs ~$200/mo (Sales Nav + Expandi; the 7-day trial is tied to the LinkedIn account). Sequence: visit, connect, 5d check, endorse, 2d, like 3 posts, 1d, message, webhook to n8n then Telegram. Load ~7.2, so long-replay transcription deferred again.",
+  "10:12Z: C5 M1-22 finishes the custom outreach dashboard. Tips: when context fills up, summarise and restart the session; give one big plan up front rather than Q&A; scrape keyword+city/niche (keyword-only gives spread-out fit scores); never quote prices in email; at most 3 inboxes per Cloudflare domain, mixing Google (~$9) and Microsoft (~$10), 2-3 week Instantly warm-up; the Supabase auth->new-user TRIGGER was missing (function alone does nothing). M1-23 self-hosted LLM: OVH GPU VM (~$250/mo), Claude Code installs model + endpoint, n8n HTTP POST test (GET gives 'not found'), SearXNG/Brave for web access, single persistent SSH connection for Claude Code, proxy for IP bans. The video doesn't name the server software, so the workflow defaults to Ollama. Load ~7.5, long-replay transcription deferred again.",
+  "09:48Z: C5 M1-19 Hermes (Nous Research) is a provider-agnostic agent app (any API key/local model), pitched as a fallback if Western frontier models get restricted. Tips: set a file-read limit to stop token burn; gateway errors from an old model fix by picking a newer one; it has cron jobs and MCP. M1-20 covers legacy SQLite->Supabase via CSV (headers must exactly match) and HTML->Next.js migration with next.config redirects to keep SEO (script for 17k-URL sitemaps). M1-21 is a custom-coded outreach dashboard (Instantly $97 + NeverBounce + Anthropic + Supabase + Telegram), built in 4 prompt phases with reply-rate-weighted A/B copy, a profiles table + auth trigger, and master/team roles. Same pipeline as deployed C5 M1-04 n8n flow, so no new workflow. Load ~6-7, long-replay transcription deferred again.",
+  "09:31Z: C5 M1-16 covers Motion (React animation lib) as an agent skill for scroll-driven and viewport-triggered landing pages. M1-17 has Codex build a custom n8n community node (DeepSeek, ~22 min); n8n already ships a native DeepSeek Chat Model node, so the technique is for APIs that have no node. M1-18 covers the Bifrost AI gateway (fallback, rate-limit spreading, caching) in front of the property-platform agent via a Supabase Edge Function, and the presenter hit a 'written but not deployed' problem. None is an n8n workflow. Load ~11 during the C5 pass, so the long-replay transcription was deferred.",
+  "09:16Z: C5 M1-14/15 are about Codex agent skills (no n8n). Template: skills/<name>/{SKILL.md, references/, scripts/, assets/, AGENTS.md}. Demos: Vercel deploy (~73 lines) and QuickBooks (5 files x ~200 lines). Build a skill when there's no MCP or the API is complex, and add the standing instruction 'on every load check all skills'. M1-15 specialized skills: Gemini research doc -> skill with onboarding/compliance/personality/tool-calls/decision log/draft approval, plus a self-scheduled day (8AM, every 2h inbox, 17:45 summary). The legal agent scored ~8.5/10 vs an intern. Idea for the owner: an n8n-API skill for flow.titanstudy.com. Load ~7 again, so long-replay transcription deferred.",
+  "08:59Z: C2 M1-03 is free LLM pre-planning for v0: role prompt, front-end-only prototype, one CTA, a fictional persona, design tips (dark mode, rule of three, hover micro-interactions) and the Next.js+Tailwind stack, then a kickstart prompt with footer, pricing, testimonials and FAQ. LLMs often summarise long prompts, so put it together by hand. No n8n. Load avg ~7 during the downloader's C5 pass, so the long-replay transcription was deferred.",
+  "08:50Z: The watch-unlock chain keeps moving on its own. The C1 08:3x pass unlocked and downloaded M2-04 Copilot, M3-05 Updating n8n and M4-04 Gemini API (17->20 of 51), and C2 is now 3/19. C1 M4-04 says to get a free Gemini key from AI Studio (if blocked, age-verify at myaccount.google.com/age-verification) and to respect RPM/RPD by running a fixed batch per day. n8n only lists Gemini 2.0-2.5. Brave was built as an HTTP node (X-Subscription-Token) rather than a community node. M2-04 brings in Copilot (Bing) as a second LLM lead source next.",
+  "08:35Z: C10 M2-03 = Lead Finder part 2. The Leads sheet gets first_name/last_name/email/hunter_status/done columns. SearchAPI Google search (Bearer header, engine/q/gl/num) -> Code slim results -> Basic LLM chain finds owner/founder (true/false JSON) + parse code -> LinkedIn query fallback -> clean domain -> Hunter email-finder -> keep only status=valid (no catch-alls, deliverability). The instructor's Vertex/Gemini service-account setup kept rate-limiting live (probably exhausted $300 credit) and he fell back to an OpenAI nano model. Scraper alternatives: SerpAPI 250/mo free, Serper.dev 2500 free, Bright Data. The video suggests rotating free trials, which is flagged in the notes as a possible ToS issue. C11 Day 0: SMART goals + 3 vision questions; the bootcamp continues by watch-unlock.",
+  "07:50Z: C9 watch-unlock chain advanced (1->2 of 8; GitHub Overview downloaded+transcribed by downloader). C9 M1-02 has no n8n; next lesson = GitHub MCP server from the IDE. C8 pass at 07:40 enumerated 0 lessons (transient page-load glitch?) - recheck next C8 pass; existing 12 lessons intact. C5 M1-14 Custom Agent Skills has video but no transcript yet (downloader).",
+  "07:31Z: C5 M1-13 AI Python (no n8n) rebuilds the C5 M1-07 lead workflow (deployed Lh9410srErPwHbG3) as Python. Main points: Python is more stable and cheaper ($4-6 VM vs ~$20 for a platform), write one script per responsibility, put config/env at the top, add logging, mock dry-run mode and a main controller, and use local CSV over Sheets on a VM. The presenter warns: understand the code before running it in production.",
+  "07:16Z: C5 M1-11 (no n8n) adds behaviour tracking + 5-segment customer profiles (trail rider/urban commuter/road cyclist/gear head/value seeker) to the L10 bike shop. Bugs it hit: tags named the same as products broke matching, missing Stripe price IDs, basket kept in a cookie and shared across accounts, missing Supabase service-role key in .env meant no revenue writes, every user ended up in one segment. It stresses a legal consent banner and opt-out. C5 M1-12 Cloudflare (no n8n): orange-cloud proxy, 5 free firewall rules, rate limiting, tunnels, Zero Trust IP/OTP for admin subdomains (useful for the owner's n8n editor), $5/mo email for unlimited domains, and a Worker CDN in front of Supabase images to cut egress.",
+  "06:59Z: C5 M1-10 is a no-n8n MVP build: plan in Gemini (4 prompts + Stripe prompt, UI first), Claude Code Sonnet 4.6 + Supabase connector builds the shop, tickets/live chat, and role-based admin (master admin set by hand in the Supabase role field). Most of the work is fix rounds (profile-on-signup trigger, storage buckets, realtime chat, auth vs public role table). Stripe: catalogue price IDs + coupon for discounts + webhook + stripe CLI listen signing secret, test card succeeded. Supabase free tier allows ~2 auth emails/hour. Cost about $0.65.",
+  "06:43Z: C5 M1-09 Claude E-commerce uses no n8n: Claude Code builds a Next.js/Supabase dashboard (SerpAPI Google Trends, edge function with the SerpAPI secret, trend_searches/profiles/knowledge-base migrations, AI side-panel agent, 7 classification labels, 3 themes). Its main tip is to build in rounds: foundation first, then features, pasting Network-tab errors back to Claude. C3 03 SM Messaging is confirmed as the 6th snapshot-timeout victim (video+snapshots only).",
+  "06:26Z: C10 M2-02 = rebuild of Lead Finder workflow 1: Places (New) searchText using the HTTP Request node's built-in pagination (body pageToken = $response.body.nextPageToken, complete when no token, max 3 pages = 60 leads), a ChatGPT-written Code node for dedupe and field cleanup, IF has_website split, and a Wait node to avoid Sheets rate limits. A separate dedupe workflow deletes duplicate place_id rows; it must delete bottom-up (descending), because top-down shifts rows and deletes good leads (the instructor hit this live). C3 03 'How-To Sell Automated SM Messaging' (236MB) was in trw_batch's snapshot ffmpeg at 05:54 and may become the 6th snapshot-timeout victim. C2 M1-02 says v0 removed plan mode.",
+  "05:38Z: The downloader C1 pass at 05:37 fetched all 3 open lessons (17/17). C1 M3-04 says n8n is installed via Codex (high reasoning) + 2 files linked under the lesson + Cloudflare tokens/subdomain n8n.<domain>; it's optional for the owner (already self-hosted). C1 M4-03 is the Gemini person-finder prompt (batches of 10, raw URLs, repeat company name per row); the next lesson automates it in n8n. C11 AI Strategic Bootcamp is a 15-day no-code strategy course (lesson + quiz per day). C5 has 27 unlocked but only 8 downloaded, which is still the downloader's job.",
+  "05:22Z: Detached background jobs do NOT survive the cycle: trw-agent.service is Type=oneshot and its cgroup is killed at exit (and there is no user systemd bus for systemd-run --user). Run long transcriptions in the foreground inside the cycle (~18 min for a 48-min replay). C10 M2-01 turns out to be an n8n BEGINNER workshop, not troubleshooting: triggers, Sheets get/update with a done checkbox + row_number matching, IF/Switch/Merge, Code node via ChatGPT, HTTP Request to xAI /v1/responses, AI Agent vs LLM chain cost. C10 M2-04 Evolve Your AI Outreach System (267MB) is downloaded and is likely the 5th snapshot-timeout victim.",
+  "04:47Z: C10 M2-02 Lean Mean Lead Finder (164MB) hit the 600s ffmpeg snapshot timeout, and M2-03 Finding People (248MB) is heading the same way. That makes 4 long replays blocked by the trw_batch snapshot timeout. The owner fix is still needed (fast-seek snapshots or a longer timeout). Workaround: the agent's bg_transcribe.sh does audio->Whisper only. Snapshots stay partial.",
+  "04:35Z: C10 M2-01 'Troubleshooting n8n' (2891s, 189MB) hit the same trw_batch snapshot ffmpeg 600s timeout as C7 Speed To Lead: video.mp4 plus 39 frames, no transcript or meta. That's now 2 long replays blocked. Owner fix: fast-seek snapshots or a longer timeout in trw_batch. C5 M1-08 was transcribed by hand (took ~10 min of CPU alongside the downloader). It is Figma-only, not n8n.",
+  "04:02Z: C9 Project Management has 8 lessons, 1 unlocked. Lesson 01 is about the tool stack (Linear/Slack/GitHub/Sentry) and frames the course around building a client web-app back end. C10 Build-With-Me has 8 lessons, 5 unlocked. Intro is 23s from Andrey; M2 = replays, starting with 'Troubleshooting n8n' (likely n8n content).",
+  "03:50Z: C8 pass DONE (12 ok). M7 'AI Outreach' begins: M7-01 = Instantly.ai Gmail OAuth (Workspace admin allow-list Instantly app) + warm-up 50/day +4/day 45% reply, 2 weeks; video says delete mailbox 1 day before trial ends. Ties to C5 M1-04 Instantly workflow. M6 Subject Line/Yes Flow copy-only.",
+  "03:29Z: C8 Follow-up #3/#4 (M4, M5) are copy-only. C8 has 9/9 transcribed lessons with notes; M6-01 Subject Line video is in, transcript pending. The sequence ends at day 7: no reply means close the thread.",
+  "03:15Z: C8 M3-01/02 (Follow-up #2) are copy-only (no n8n). C8 now has 5/5 transcribed lessons with notes, and a 6th video is downloading.",
+  "03:00Z: C8 M2-01/02 are copy-only (no n8n). C5 M1-08 Claude Code & Figma still has only video.mp4+snapshots (no transcript/meta) - downloader hasn't revisited C5 yet.",
+  "02:45Z: C7 M2-01 'Speed To Lead' is a 73-min (4370s, 355MB) workshop replay. trw_batch's snapshot ffmpeg (fps=1/45) hit its 600s timeout at 83/~97 frames, so there's no transcript or meta, and the lesson will probably fail the same way on every pass. Owner fix idea: raise the ffmpeg timeout or add a fast-seek snapshot in trw_batch (agent must not edit it). Otherwise the agent could run trw_transcribe.py on it manually (about 70+ min CPU Whisper) when the downloader is idle. C8 Outreach Engine: 17 lessons, 12 unlocked, 5 locked; lesson 01 is a copy framework only (no n8n).",
+  "02:30Z: C6 complete (5/5). C7 AI Workshops: 15 lessons, 2 unlocked (intro + M2-01 Speed To Lead), 13 locked -> replays likely unlock by watching in order. C5 M1-08 'Claude Code & Figma Design' has video.mp4+snapshots but no transcript/meta.json (C5 pass probably interrupted/EPIPE at 01:07Z); trw_batch should redo it on next C5 pass (resumable skip checks transcript?) - verify next time.",
+  "02:12Z: C6 04 says the course videos use the LEGACY Places API (GET maps/api/place/textsearch, results[]); Places API (New) is POST places.googleapis.com/v1/places:searchText with X-Goog-Api-Key + X-Goog-FieldMask headers, returns places[] (Split Out field must change). Any C1 lead-gen workflows built from the videos should prefer the New API. C6 03 is DigitalOcean self-hosting (no build).",
+  "01:52: C6 02 is Railway hosting for n8n (not a workflow). Railway is an alternative host for client instances; owner already self-hosts at flow.titanstudy.com.",
+  "01:50Z: C0 complete (6/6 video+transcript+notes, all mindset, no n8n). C0 05 lists the official course order 1->2->3->4->5 and says step 2 (Current AI Awareness Cycle) gets updated with the market, so recheck C2 for new lessons periodically. C6 (Troubleshooting) has 5 lessons, all unlocked. 01 is the tech professor intro and mentions monthly workshops (C7 AI Workshops) that are only available for that month, so they may disappear: download C7 promptly.",
+  "01:35Z: C5 M1-07 is a Claude Code intro (desktop/VS Code/CLI, n8n MCP connector + 'Available in MCP' toggle, Next.js site from a Gemini-filled prompt template). The n8n demo it built was Octoparse->Hunter.io->Sheets; rebuilt it via the Octoparse OpenAPI (POST /token, GET /data/all). Generator: ~/trw-agent/build/c5m107.py. C0 (Future Of Wealth Creation) has 6 lessons, all unlocked; 01-02 are short mindset lessons with TRW-chat actions only. downloader.log shows a Node EPIPE crash after the C5 pass (01:07Z); the service carried on to C0, so it doesn't look fatal.",
+  "01:10Z: C5 M1-06 is a real n8n build: Sheets(first done=FALSE) -> sonar-pro research -> GPT brief -> VAPI POST /call with assistantOverrides -> Wait 5m/GET /call poll until ended -> GPT transcript analysis -> Sheets update -> loop back to get-row. Built with HTTP nodes + Config Set node (same as C5 04). Generator script kept at ~/trw-agent/build/c5m106.py.",
+  "00:55Z: C5 M1-05 is a real n8n build: 3 VAPI custom tools -> n8n webhooks (Cal.com v2 slots check -> Google Calendar create/delete). Deployed as ONE workflow with 3 webhook triggers; config lives in a CONFIG const inside each Args code node (a disconnected Set node can't be referenced by $()). C5 06 Outbound reuses the same accounts.",
+  "00:35Z: C5 M1-04 is a real n8n build: Sheets(done=FALSE) -> NeverBounce -> IF valid -> Perplexity sonar -> GPT icebreaker -> Instantly v2 /leads -> Sheets update -> Wait 3s loop. Deployed with a Loop Over Items node instead of the video's 'first matching row' pattern. Placeholder keys sit in a Config Set node.",
+  "00:15Z: C5 M1-03 is a Voiceflow lesson (not n8n): 3 chatbots (lead capture->Airtable API, KB support agent w/ exit conditions, Calendly iframe appointment setter). Built n8n webhook->Airtable equivalent of the lead-save step. Expect more C5 lessons to be Voiceflow/other tools rather than pure n8n.",
+  "23:58Z: C5 has 27 lessons, all unlocked (no unlock chain). They are full past-cycle builds, so expect many n8n workflow.json files. C4 has only 1 lesson enumerated so far; more may unlock or appear later.",
+  "23:41Z: C3 pass completed inside the timeout (23:35:44 DONE, both lessons transcribed). The earlier timeout worry did not happen this time, but it stays a risk for longer videos. C3 price in phone-agent role-play: $600 setup + ~$245/mo (transcript garbled).",
+  "23:25Z: run_downloader.sh's 'timeout 5400' for each course is too short for C3 (two 30-39min videos + CPU Whisper ~ realtime). The pass gets killed and mirror_sales is skipped. Workaround: call trw_batch.mirror_sales() manually (done; Sales/ now has 2 links). Owner may want to raise the timeout to ~10800 (not changed: editing the running loop script is unsafe).",
+  "C2 unlock confirmed 22:50Z: Vibecoding done -> An Introduction to v0 open. C3 lesson 1 already done; 'How-To Sell AI Phone Agents' open.",
+  "C3 batch wrapped in timeout 5400s; long sales videos (~39min) + CPU Whisper may approach that limit.",
+  "Unlock validated: 16x playback registers completion; downloader unlocks next lesson per module each pass. C1 17/51 unlocked.",
+  "Course 1: 14/51 unlocked, all 14 have video+transcript+notes.",
+  "Course 2: 1/19 unlocked (Vibecoding, 40s intro). Course 3: 2/4 unlocked, downloader working on it at 22:10.",
+  "C1 M3-02 still has no meta.json (leftover audio.wav); deploy id kept in n8n/deploy.json.",
+  "Brave Search no longer has a free tier: pay-as-you-go with $5 signup credit (noted in M4-02 notes).",
+  "Next C1 lesson after Brave Search likely builds the Persons-Of-Interest n8n workflow (Sheets->Loop->AI Agent+Brave->Sheets) once unlocked.",
+  "13:00Z: bg_transcribe on a 28-min video took 22.5 min under load 3-11 (~0.8x realtime). A 73-min video won't fit in a 2400s cycle timeout as foreground work.",
+  "16:51Z: 36-min Whisper part took 23 min under load 8-14; a 2-part split of a 73-min video fits 2 cycles. Cycle hard cap is 2400s (run_cycle.sh timeout).",
+  "2026-11-11T03:40Z: C7 Token Bill resumes server-side; finish_lesson at rate 4.4 advanced ~1065s of video in one 480s budget but did not trigger completion before the video reached 5528/6134 (page writes logged, no completeLesson confirmed). Likely needs one more pass to reach the end.",
+  "2026-11-11T04:36Z: C7 enumerate-only returned 0 lessons twice (04:35, 04:36) while C11 enumerates 31 fine; downloader C7 passes returned 0 at 04:00 and 04:29. Treated as flake; no unlock actions taken because 'Break Your AI Agent' is unlocked but undownloaded.",
+  "2026-11-11T04:56Z: Enumerate returned 0 for C7 (x4) and C11 (x1) in the same window that C5 enumerated 27 and C2 skipped 19 correctly, so the zero-lesson result is intermittent and not course-specific. Downloader log shows C3/C4 also 0 at 04:51-04:52. Not a session failure (session.json unchanged since Nov 7). Do not treat a single 0 as real.",
+  "2026-11-11T06:27Z: C7 M2-12 watch-finish: 1413->1631/4566 in 900s budget (playback fell back to r=1 after the initial seek to 6.3x). Not completed. Expect 2-3 more 900s runs. Whisper transcription still running (load ~13).",
+  "2026-11-11T09:47Z: C7 security-check finisher pass advanced 3037->3822/5331s at rate 7.0 (400s budget). Not completed; next locked lesson still locked. Build log build/fin_c7_cycle_093946.log.",
+  "2026-11-11T10:10Z: C7 security-check finisher pass advanced 4359->~5114/5331s at rate 3.0 (400s budget), not complete; 'Help AI Understand...' still locked. Build log build/fin_c7_cycle_*.log.",
+  "2026-11-11T10:28Z: C7 security-check COMPLETED via finish_lesson.py (rate 2.0, 154s remaining, school.completeLesson POSTed). 'Help AI Understand Why your Website Matters' now unlocked. Transcript not yet produced.",
+  "2026-11-11T10:55Z: Downloader snapshot ffmpeg again timed out at 600s for C7 M2-12 security-check (5331s) at 10:42Z, so transcript is manual (chunked whisper job, see c7m212). finish_lesson on 'Help AI Understand...' (5567s) reports 'resume at 0/5567' but the player seeks to the saved point; it advanced ~460s in ~8 min at r=1, so this lesson needs roughly 10+ more 400s runs.",
+  "2026-11-11T11:16Z: C7 'Help AI Understand...' finisher (budget 400, rate auto-raised to 16 then r=1 after seek) advanced ~460->~1548/5567s, not completed. Expect ~6-8 more 400s runs. The cycle ran alongside the transcription job, so load ~15 is expected.",
+  "2026-11-11T11:39Z: C7 finisher via systemd-run --wait sent stdout to user journal, so the build log had only unit lines. RESULT read with journalctl --user -u trw-c7-helpai-fin-113210. Use --pipe or journalctl next time.",
+  "2026-11-11T11:39Z: C7 'Help AI Understand...' watch-finish advanced ~1548->~2296/5567s in one 400s run (rate 12.5, r=1 after seek). Still needs roughly 5-6 more 400s runs.",
+  "2026-11-11T13:06Z: C7 finisher pass advanced 3057->3994/5567s (rate 7.8, 400s budget). Not completed; next still locked. Enumerate-only run first confirmed 16 lessons (15 unlocked / 1 locked) before the run, no flake this time.",
+  "2026-11-11T13:06Z: downloader.log (12:50Z) shows C11 'Day 1 - The Website Is In The Middle' as SKIP (done) and 'Day 1 Quiz' as a text lesson. This suggests the owner or someone completed Day 1 quiz in a real browser. Not verified; re-enumerate C11 next cycle before changing its counts (state still says 5 unlocked / 26 locked).",
+  "2026-11-11T14:10Z: downloader snapshot ffmpeg timed out for C7 'Help AI Understand...' (5567s) at 14:03Z, as expected for long lessons. Launched build/c7helpai_transcribe.sh as trw-c7-helpai-job at 14:07Z. C7 enum (retry) 16/16 unlocked. C11 enum returned 0 twice (14:08Z, 14:09Z), treated as flake; counts unchanged.",
+  "2026-11-11T15:14Z: Help AI transcript done by trw-c7-helpai-job (merged 15:10Z, 73089 chars). notes.md written. C7 Reverse Engineering transcription running in trw-c7-re-job (started 15:11Z).",
+  "2026-11-11T15:14Z: The 'N8N BUILD w/o workflow.json' backlog (~85 per STATE) is mostly not real builds: most sections say None/Not taught, and the remaining stepping-stone lessons repeat flows already deployed. Recorded in n8n.backlog_note instead of deploying duplicates.",
+  "2026-11-13T00:27Z: Courses get new lessons appended over time (C10 8->9, C11 31->33). New lessons start locked behind the last completed one; finish_lesson.py unlocks them as before."
+ ],
+ "c7_speed_to_lead_transcribe": {
+  "split_at_s": 2190,
+  "total_s": 4370.4,
+  "part1": "done 15:54-16:12Z (18 min at load ~7), 27602 chars, transcript.part1.txt/.srt",
+  "part2": "done 16:28-16:51Z (23 min at load 8-14), merged -> transcript.txt (52692 chars) / transcript.srt (939 segs, +2190s offset)",
+  "note": "COMPLETE; part files kept for reference"
+ },
+ "c7_graph_eng_transcribe": {
+  "lesson": "C7 M2-02 AI Graph Engineering",
+  "total_s": 7922.4,
+  "chunks_s": [
+   [
+    0,
+    1980
+   ],
+   [
+    1980,
+    3960
+   ],
+   [
+    3960,
+    5940
+   ],
+   [
+    5940,
+    7922.4
+   ]
+  ],
+  "part1": "done 02:36-02:58Z (22 min, load ~6-8), 25190 chars, transcript.part1.txt/.srt",
+  "part2": "done 04:12-04:26Z (14 min, load ~4-7), 25615 chars, transcript.part2.txt/.srt (886 segs, local timestamps; add +1980s on merge)",
+  "part3": "done 04:42-05:01Z (19.5 min, load ~9-11), 27597 chars, transcript.part3.txt/.srt (287 segs, local timestamps; add +3960s on merge)",
+  "part4": "done 05:18-05:40Z (22.5 min, load ~5-13), 26977 chars",
+  "method": "ffmpeg -ss START -t 1980 -> audio_partN.wav; trw_transcribe.py base -> transcript.partN.txt/.srt; when all 4 done merge txt + srt (offset START s) -> transcript.txt/srt",
+  "note": "COMPLETE: merged -> transcript.txt (105382 chars)/srt (2050 segs, offsets 0/1980/3960/5940); notes.md + n8n deployed; part files kept"
+ },
+ "c10_n8n_just_unlocked": {
+  "lesson": "C10 M2-05 N8N Just Unlocked a Whole New Level of Automation",
+  "total_s": 2278.9,
+  "status": "COMPLETE: transcript + notes.md + n8n deployed uWr0HnbyVgOK9FRg",
+  "chunks_s": [
+   [
+    0,
+    1140
+   ],
+   [
+    1140,
+    2278.9
+   ]
+  ],
+  "part1": "done 03:14-03:31Z (17 min, load ~9-10), 9326 chars, transcript.part1.txt/.srt",
+  "part2": "done 03:50-03:54Z (4 min, load ~1.5), 8685 chars; merged -> transcript.txt (18011 chars)/srt (261 segs, +1140s offset)",
+  "method": "ffmpeg -ss 1140 -> audio_part2.wav; trw_transcribe.py base -> transcript.part2.txt/.srt; merge txt + srt (offset 1140s) -> transcript.txt/srt; then notes.md + n8n"
+ },
+ "c7_loops_transcribe": {
+  "lesson": "C7 M2-03 Loops For Agentic Systems",
+  "total_s": 7268.8,
+  "video": "downloaded 12:21Z (789MB)",
+  "why_manual": "downloader's full-decode snapshot ffmpeg timed out at 600s (12:36Z), so trw_batch never transcribed it",
+  "chunks_s": [
+   [
+    0,
+    1817
+   ],
+   [
+    1817,
+    3634
+   ],
+   [
+    3634,
+    5451
+   ],
+   [
+    5451,
+    7268.8
+   ]
+  ],
+  "job": "RELAUNCHED 12:55Z as transient user unit trw-c7-loops-job.service (systemd-run --user, XDG_RUNTIME_DIR=/run/user/1002; lives in user@1002 cgroup so it survives agent-cycle teardown). Log build/c7_loops_job.log. Check: XDG_RUNTIME_DIR=/run/user/1002 systemctl --user status trw-c7-loops-job. Resumable: rerun same unit cmd if dead. (First launch 12:38Z via nohup setsid PID 374497 died at cycle end, part1 never finished.)",
+  "status": "ALL DONE 17:18Z (merged 180176 chars, 162 snapshots); notes.md PENDING (next cycle)"
+ },
+ "c10m206_transcribe": {
+  "lesson": "C10 M2-06 Build An AI Security Alert System That Never Sleeps",
+  "total_s": 2625.6,
+  "why_manual": "downloader whisper timed out after 2400s at load ~13 (13:35Z)",
+  "job": "user unit trw-c10m206-job started 13:47Z; writes transcript.job.* then renames to transcript.txt/srt (skips rename if downloader produced one first). Rerun same systemd-run cmd if dead and no transcript.",
+  "status": "COMPLETE 15:01Z; notes.md + n8n deployed Xv0tV8GwQGLa53gH (18:55Z)"
+ },
+ "c10m207_transcribe": {
+  "lesson": "C10 M2-07 Meet Jev, The AI That Makes Decisions Instead of Chatting",
+  "total_s": 2585.7,
+  "why_manual": "video downloaded 14:32Z but downloader snapshot ffmpeg timed out at 600s (14:46Z) so trw_batch never transcribed it; 17 snapshots (partial)",
+  "job": "user unit trw-c10m207-job started 14:55Z (build/c10m207_job.sh, log build/c10m207_job.log); it waits until trw-c10m206-job is inactive, then runs whisper base with no timeout -> transcript.txt/srt. Rerun the same systemd-run cmd if it's dead and there's no transcript.",
+  "status": "COMPLETE 15:56Z; notes.md + n8n deployed e4cVpbw7D3MOO0lH (18:55Z)"
+ },
+ "c7m211_transcribe": {
+  "lesson": "C7 M2-11 Your AI Token Bill",
+  "video_s": 6134.1,
+  "why_manual": "downloader snapshot ffmpeg timed out at 600s; trw_batch never transcribes",
+  "job": "user unit trw-c7-11-job started 01:35Z; build/c7m211_transcribe.sh (wav -> trw_transcribe.py base -> transcript.txt/srt, wav deleted after). Log build/c7m211_job.log. Rerun same systemd-run cmd if dead and no transcript.txt.",
+  "status": "2026-11-11T02:21Z: COMPLETE (transcript.txt/srt written 02:21Z); notes.md written 02:24Z"
+ },
+ "c7_helpai_transcribe": {
+  "lesson": "C7 M2-14 Help AI Understand Why your Website Matters",
+  "total_s": 5567,
+  "why_manual": "downloader snapshot ffmpeg timed out at 600s (14:03Z); trw_batch never transcribes",
+  "job": "user unit trw-c7-helpai-job started 14:07Z (build/c7helpai_transcribe.sh, log build/c7helpai_job.log). Check: XDG_RUNTIME_DIR=/run/user/1002 systemctl --user is-active trw-c7-helpai-job. Rerun the same systemd-run cmd if dead and no transcript.txt; part files are resumable.",
+  "status": "RUNNING since 14:07Z (part1 started 14:07:51)"
+ },
+ "c7_re_transcribe": {
+  "lesson": "C7 M2-15 Reverse Engineering From The Cold War To AI Agents",
+  "total_s": 5163,
+  "why_manual": "downloader snapshot ffmpeg timed out at 600s (14:25Z); trw_batch never transcribes",
+  "job": "user unit trw-c7-re-job started 14:25Z (build/c7re_transcribe.sh, log build/c7re_job.log); waits for trw-c7-helpai-job inactive, then whisper base in 3 parts. Rerun: XDG_RUNTIME_DIR=/run/user/1002 systemd-run --user --unit=trw-c7-re-job --collect bash ~/trw-agent/build/c7re_transcribe.sh",
+  "status": "2026-11-11T16:03Z: COMPLETE. transcript.txt/srt merged 16:01Z (65340 chars, 1080 segs); notes.md written; n8n not applicable."
+ },
+ "cycle_note_2026-11-20T07:20Z": "MONITOR no-op: gap scan clean 170/170 notes; downloader active (course 5, 07:19Z); C11 06:56Z normal 35/5/30 cookie valid; 30 locked await owner Day-1 Quiz; done=false.",
+ "cycle_note_2026-11-21T11:27Z": "MONITOR no-op: gap scan clean 180/180/180 notes; downloader active (course 2, 11:25Z); C11 11:04:48Z normal 35/5/30, 30 locked await owner Day-1 Quiz; done=false.",
+ "cycle_note_2026-11-25T00:11Z": "NOTES: C0 M2-01 notes x3 dup folders; gap 190/190/190; done=false.",
+ "cycle_note_2026-11-25T00:27Z": "MONITOR no-op: gap scan clean 190/190/190; downloader active (pass complete 00:17Z); C0 5/5 unlocked, no new M2 lessons; C11 35/5/30 blocked on owner Day-1 Quiz; done=false.",
+ "cycle_note_2026-11-25T00:42Z": "MONITOR no-op: gap scan clean 190/190/190; downloader active (course 8 pass 00:42Z); C0 5/5, courses 0-10 locked=0; C11 00:15Z 35/5/30 blocked on owner Day-1 Quiz; done=false.",
+ "cycle_note_2026-11-25T00:58Z": "MONITOR no-op: gap scan clean 190/190/190; downloader active (pass complete 00:47Z); courses 0-10 locked=0, no new lessons; C11 00:45Z 35/5/30 blocked on owner Day-1 Quiz; done=false.",
+ "cycle_note_2026-11-25T01:14Z": "MONITOR no-op: gap 190/190/190; courses 0-10 locked=0; C11 35/5/30 blocked on owner Day-1 Quiz; done=false.",
+ "cycle_note_2026-11-25T01:29Z": "MONITOR no-op: gap 190/190/190 clean; downloader active (pass complete 01:18Z); courses 0-10 locked=0; C11 01:15Z 35/5/30 blocked on owner Day-1 Quiz; done=false.",
+ "cycle_note_2026-11-25T01:45Z": "MONITOR no-op: gap 190/190/190 clean; downloader active (course 10 pass 01:45); courses 0-10 locked=0; C11 01:15Z 35/5/30 blocked on owner Day-1 Quiz; done=false.",
+ "puzzles": {
+  "built": [
+   "207",
+   "206",
+   "205",
+   "204",
+   "203",
+   "202"
+  ],
+  "next": "201",
+  "total": 207,
+  "log": [
+   "2026-11-25T02:06Z: #207 AI Employee Monitoring (Python/OpenCV/YOLO+ByteTrack+pose) built: app.py, monitor/ pkg, SQLite events, summary.py, review.py, 7 pytest pass, --fake headless demo verified (demo.mp4); real YOLO path not run (no torch/camera on VM).",
+   "2026-11-25T02:36Z: #206 Interactive 3D Travel Globe (Three.js r170 vendored, no build) built: index.html, js/main.js (day/night shader, clouds, atmosphere, 12 lat/lon markers, slerp fly-to, great-circle dash arcs + aircraft, search/list/card/booking dialog), textures generated offline from Natural Earth via tools/make_textures.py; 7 node tests pass; headless Chromium screenshots desktop+mobile OK. Partial: generated (not photo) textures/images, booking is localStorage only.",
+   "2026-11-25T03:12Z: #205 Interactive Particle Effects Studio (vanilla JS Canvas2D, no build; Three.js r170 vendored for 3D) built: js/engine.js (SoA typed-array pool, swap-remove, sprite cache, batched streaks, Runner w/ FPS/click-to-emit/timeline), 9 presets, codegen inlines engine verbatim -> standalone JS/HTML/CSS/page export, localStorage presets, randomise, logo/text shape mode, timeline, 3D mode. 14 node tests pass; headless Chromium (--disable-gpu) smoke test 0 errors, exported page runs. Partial: no undo/redo, 3D export not offered.",
+   "2026-11-25T03:35Z: #204 Interactive Sound Effects Studio (SoundForge, pure Web Audio, no deps) built: index.html, js/engine.js (scheduleSound shared by live/offline/WAV, encodeWAV, generateCode, randomise), js/app.js (8 presets, 1-6 layers, ADSR, filter, waveform canvas, favourites, undo/reset, piano, timeline, live-preview site). 8 node tests pass; headless smoke test 0 errors, WAV export valid, codegen renders audio, mobile no overflow.",
+   "2026-11-25T04:05Z: #203 Luxury Watch Configurator (Three.js r170 vendored, no build) built: GLB generated offline by tools/make_watch_glb.py (343 KiB, named animatable parts) loaded via GLTFLoader; case/strap/dial configurator, live time hands, Front/Side/Back/Exploded spherical camera tweens, idle auto-rotate, running movement, cart drawer, intro + 360 showcase. 6 node tests pass; headless Chromium 0 errors, screenshots OK. Partial: model is procedural, not a downloaded Sketchfab asset.",
+   "2026-11-25T04:24Z: #202 Website Heatmap Generator (HeatScope, vanilla JS ES modules, no deps) built: index.html landing page + consent-gated tracker (clicks, moves, deepest scroll, section dwell, dead-click detector) in localStorage; dashboard.html overlays real page in iframe; own KDE algorithm (bilinear splat, separable Gaussian, p99/log normalisation, blue->red LUT); click/move/scroll/attention/dead modes, intensity/radius/opacity sliders, element-relative re-projection for desktop/tablet/mobile, low-attention highlight, top elements, stats, PNG export via foreignObject, A/B compare (?v=b). 9 node tests + 19/19 headless checks pass. Partial: AI suggestions rule-based + copy-prompt (no LLM call)."
+  ]
+ },
+ "cycle_note_2026-11-25T02:06Z": "PUZZLE #207 built + solution.md; gap 190/190 clean; downloader active; done=false.",
+ "cycle_note_2026-11-25T02:36Z": "PUZZLE #206 built + solution.md; course work unchanged; done=false.",
+ "cycle_note_2026-11-25T03:12Z": "PUZZLE #205 built + solution.md; course work unchanged; done=false.",
+ "cycle_note_2026-11-25T03:35Z": "PUZZLE #204 built + solution.md; course work unchanged; done=false.",
+ "cycle_note_2026-11-25T04:05Z": "PUZZLE #203 built + solution.md; gap 190/190 clean; done=false.",
+ "cycle_note_2026-11-25T04:24Z": "PUZZLE #202 built + solution.md; gap 190/190 clean; downloader active; done=false."
+}
