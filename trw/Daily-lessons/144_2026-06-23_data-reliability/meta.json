@@ -1,0 +1,13 @@
+{
+ "seq": 144,
+ "author": "IIIIIIIIIII",
+ "author_id": "01GHW6GMWT2Y7EME33488RMS7P",
+ "date": "2026-06-23",
+ "timestamp": 1782242538021,
+ "text": "Data Reliability:\nIn this lesson Guidance Professor <@01GXB088FS86ZDBZA6NCVEBGER> breaks down why relying on prompt phrasing to get clean JSON data is a fragile mistake that constantly snaps downstream pipelines. Learn how to implement native structured outputs and formatting filters to ensure your data never breaks JSON.parse().",
+ "audio_url": "https://files.therealworld.ag/attachments/01KVTYWRSC4SXAVVD56JRD2FBM?content_type=audio%2Fmpeg",
+ "attachment_id": "01KVTYWRSC4SXAVVD56JRD2FBM",
+ "filename": "Data Reliability.mp3",
+ "duration": 196,
+ "msg_id": "01KVTYXWCW29GADFMF3DHS73XE"
+}

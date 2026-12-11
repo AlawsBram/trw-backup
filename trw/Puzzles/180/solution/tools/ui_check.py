@@ -116,7 +116,9 @@ with sync_playwright() as p:
     pg.click('#ed-discard'); time.sleep(0.5)
 
     # ---- progressive rollout + stability
-    pg.goto(BASE + '/#/flag/referral_program/rollout'); pg.wait_for_selector('.stages')
+    if flag('referral_program')['config'].get('plan'): api('/flags/referral_program/plan?env=production', {'action': 'stop'})  # re-runnable on the same DB
+    api('/flags/referral_program/rollout?env=production', {'percent': 10})
+    pg.goto(BASE + '/#/flag/referral_program/rollout'); pg.reload(); pg.wait_for_selector('.stages')
     check('stability: no user loses access when % increases', pg.locator('.matrix tbody tr').count() >= 10 and 'lose access when the % goes up: 0' in pg.inner_text('#view'))
     pg.click('[data-plan=start]')
     c = wait_for(lambda: (lambda c: c if c.get('plan') else None)(flag('referral_program')['config']), 8)
@@ -177,7 +179,7 @@ with sync_playwright() as p:
 
     # create flag
     pg.goto(BASE + '/#/flags'); pg.wait_for_selector('#create'); pg.click('#create'); pg.fill('#c-name', 'Dark Mode UI ' + str(int(time.time()) % 10000)); pg.click('#c-go')
-    check('flag created + navigates to targeting', wait_for(lambda: '#/flag/dark_mode_ui_' in pg.url and '/targeting' in pg.url and pg.locator('#tg-editor .card').count() > 0, 15), (pg.url, pg.inner_text('#toasts')[:200], pg.is_visible('#modal')))
+    check('flag created + navigates to targeting', wait_for(lambda: '#/flag/dark_mode_ui_' in ev('location.hash') and '/targeting' in ev('location.hash') and pg.locator('#tg-editor .card').count() > 0, 15), (ev('location.hash'), pg.inner_text('#toasts')[:200], pg.is_visible('#modal')))
 
     # mobile
     m = br.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True); mp = m.new_page(); mp.set_default_timeout(60000)

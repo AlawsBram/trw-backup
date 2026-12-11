@@ -1,55 +1,41 @@
-# The Centre of Gravity
+# The Centre of Gravity - Pope (notes)
 
-*Lesson 258 · 24 Nov 2026 · Type: ADVICE/THEORY (strategy & sales mindset, nothing to build)*
+*Lesson 258 · 24 Nov 2026 · Type: IDEA (strategy and sales mindset) · audio about 2.5 minutes*
 
-## Summary
-Every structure has one point that holds it together. The lesson uses Jenga to show this: pull out a random brick and nothing happens, but pull out the right one and the whole tower falls. The military theorist Carl von Clausewitz (the transcript writes his name as "close with") said armies, nations and alliances work the same way. He called that point the **centre of gravity**: "the hub of all power and movement, on which everything depends." Most commanders spread their effort across everything the enemy had. They won lots of small skirmishes, yet the enemy was still standing at the end. Clausewitz's alternative was to find the one thing that, if it falls, takes everything else with it, and aim your full strength at it. The centre of gravity isn't always where you'd expect. It could be the army (Alexander the Great), the capital (a nation torn by internal conflict), or an ally's army (a small nation that relies on powerful allies). The lesson then applies this to client acquisition. Most people pitch whatever they happen to be good at, and owners say no because it doesn't touch what holds their business up. Find the client's centre of gravity first and pitch to strengthen it, and the offer becomes one the client can't do without.
+## The one idea
+**Every business, army or plan rests on one point that everything else depends on. Find that point first and put all your effort there. Spreading effort across everything just wins small fights that change nothing.**
 
-## Key Concepts
-- **Centre of gravity (Clausewitz):** The single point of power and movement that everything else depends on. If it collapses, the rest collapses on its own.
-- **The Jenga analogy:** Most bricks are "random bricks" and removing them changes nothing. One is the **keystone**, and removing it brings down the whole structure.
-- **Scattered effort vs. concentrated effort:** Attacking towns and winning skirmishes looks like progress ("lots of activity, lots of small victories") but leaves the enemy standing. That is wasted effort.
-- **The centre of gravity isn't always obvious:**
-  - Conquerors like Alexander the Great: the **army**. Destroy it and the empire is finished, however much land it holds.
-  - A country torn by internal conflict: often the **capital**.
-  - Small nations that rely on powerful allies: the **ally's army**, not the small nation itself.
-- **The real skill is finding the right one.** Knowing that a centre of gravity exists isn't enough. Most people never ask the question, so they spend their lives "attacking random bricks."
-- **Applying it to clients:** Every business you pitch has its own centre of gravity.
-  - Restaurant: probably its **booking system** (bookings driven by being found, e.g. on Instagram).
-  - E-commerce brand: probably **repeat customers**.
-- **Random-brick pitch vs. keystone pitch:**
-  - Random brick: *"I can edit your videos."* This is a service that doesn't touch what holds the business up.
-  - Keystone: *"Your bookings depend on people finding you on Instagram, and here's how I'd fix that."* This strengthens the one thing the business can't survive without.
-- **The busy man vs. the strategist:** The busy man fights on every front, wins small battles, and wonders why nothing changes. The strategist spends their time finding the one point that matters, then puts everything there.
+## Pointers
+- **Every structure has one point holding it together.** In **Jenga**, pulling out a random brick does nothing, but pulling the right one brings the whole tower down.
+- **Carl von Clausewitz** (a Prussian general who wrote the famous war book *On War*; the transcript spells his name "close with") named this point the **centre of gravity**: "the hub of all power and movement on which everything depends."
+- **Scattered effort is wasted effort.** Most commanders attacked towns and won skirmishes (small side fights). That gave them **lots of activity and lots of small wins**, but the enemy was **still standing** at the end.
+- **Concentrated effort wins.** Every enemy has **one thing that, if it falls, takes everything else with it.** Aim your **entire strength** there and the rest collapses by itself.
+- **It is often not where you'd expect.** For example:
+  - for a conqueror like **Alexander the Great**, it was the **army**, not the land the empire held
+  - for a country split by internal conflict, it is often the **capital**
+  - for a small nation that relies on powerful friends, it is **the ally's army**, not the small nation itself
+- **The skill is finding the right one.** Knowing that a centre of gravity exists is easy. Most people **never ask the question**, so they spend their lives "attacking random bricks."
+- **Every client business has its own centre of gravity.** For a **restaurant** it might be its **booking system** (and how people find it). For an **e-commerce brand** it might be **repeat customers**.
+- **Why pitches get a "no":** most people pitch **whatever they happen to be good at**, and none of it touches what holds the owner's business up.
+- **Random-brick pitch vs keystone pitch** (a keystone is the top stone of an arch that holds all the others in place):
+  - Random brick: *"I can edit your videos."*
+  - Keystone: *"Your bookings depend on people finding you on Instagram, and here's how I'd fix that."*
+- **You stop selling a service.** You are offering to **strengthen the one thing the business can't survive without**.
+- **Busy man vs strategist.** The busy man **fights on every front**, wins small battles, and wonders why nothing changes. The strategist **finds the one point that matters and puts everything there**.
+- **The question to ask before you protect, attack or sell anything:** **"What is everything else resting on?"**
 
-## Action Items
-- Before you protect, attack or sell anything, ask: **"What is everything else resting on?"**
-- For every prospect, **identify their centre of gravity before writing the pitch**. What is the one thing their revenue or survival depends on (bookings, repeat customers, lead flow, etc.)?
-- **Rewrite your outreach and pitches** so they connect your AI/automation service to that keystone, instead of listing what you happen to be good at.
-- Audit your own effort. Stop spreading across many small "skirmishes" and **concentrate your strength on the one point** that will move your own business the most.
+## Explained like you're 15
+Picture a Jenga tower near the end of a game. Most of the bricks are loose. You could poke out ten of them and the tower would still stand, so you'd feel busy and nothing would really change. But one brick low down is carrying the weight of everything above it. Touch that one and the whole tower comes down. Clausewitz said every army and every country is a tower like that, and the smart general's job is to find that one brick before doing anything else.
 
-## Key Advice
-> "Every structure has a point that it holds together."
+Selling works the same way. A business owner's company is their tower. When you message them saying "I can build you a chatbot" or "I can edit your videos," you're offering to fiddle with a loose brick. It might be nice, but the tower doesn't care, so the owner shrugs and says no. If you study the tower first and spot the brick carrying the weight, you can say something different: "All your money comes from bookings, and bookings come from people finding you on Instagram. Here's how I'd make that brick stronger." Now you're talking about the thing that keeps them alive, and they listen.
 
-> "If you pull out a random brick, nothing happens. But if you pull out the right one, the entire structure falls down."
+The tricky part is that the load-bearing brick isn't always the obvious one. A restaurant might seem to be all about the food, but the brick holding it up could be the booking system. An online shop might seem to be all about ads, but the real brick could be customers coming back a second time. You only find it by asking "if this one thing broke, would everything else fall?"
 
-> "The hub of all power and movement on which everything depends." (Clausewitz's definition)
+It works on your own life too. Your to-do list is a tower of bricks. Most tasks are loose bricks that look like progress. Find the one that everything else rests on and do that first.
 
-> "Every enemy has one thing — if it falls, it takes everything else with it. If you find it and aim your entire strength at it, the rest collapses on its own."
-
-> "The skill isn't knowing that a centre of gravity exists. The skill is finding the right one. But most people never ask the question, which is why they spend their entire lives attacking random bricks."
-
-> "Most of you pitch whatever they happen to be good at, and the business owner says no because none of it touches the thing that actually holds his business up."
-
-> "You're no longer selling a service — you're offering to strengthen the one thing the business can't survive without."
-
-> "That's the difference between 'I can edit your videos' and 'your bookings depend on people finding you on Instagram, and here's how I'd fix them.' One is a random brick, the other is a keystone."
-
-> "The busy man fights on every front, wins small battles and wonders why nothing changes. Whereas the strategist spends his time finding the one point that matters and then puts everything there."
-
-> "Before you protect anything, attack anything or sell anything, you need to ask yourself one question: What is everything else resting on?"
-
-## Resources
-- **Carl von Clausewitz, *On War*.** This is where the "centre of gravity" concept comes from.
-- **Jenga.** The analogy used for the keystone idea.
-- No software tools, links or services were mentioned in this lesson.
+## The things to hunt
+1. **Pitches that start with your skill.** Any outreach that opens with "I can do X for you" is aimed at a random brick. Rewrite it to open with *their* keystone.
+2. **Prospects you haven't diagnosed.** Before writing to any business, write one sentence: "This business survives because of ____." If you can't fill the blank, don't send yet.
+3. **The obvious answer that might be wrong.** Check whether the keystone is really the product, or actually the bookings, the repeat buyers, the referrals, or one big partner.
+4. **Busy-but-stuck weeks.** Lots of small wins but no real change in clients or money means you're fighting on every front. Pick one front.
+5. **The "would it all fall?" test.** For any keystone you pick, ask: if this broke tomorrow, would the rest of the business collapse? If not, it's just a brick.

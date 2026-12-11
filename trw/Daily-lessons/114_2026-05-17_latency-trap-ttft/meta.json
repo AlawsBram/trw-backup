@@ -1,0 +1,13 @@
+{
+ "seq": 114,
+ "author": "IIIIIIIIIII",
+ "author_id": "01GHW6GMWT2Y7EME33488RMS7P",
+ "date": "2026-05-17",
+ "timestamp": 1779041176518,
+ "text": "Latency Trap (TTFT):\nIn this lesson Guidance Professor <@01GXB088FS86ZDBZA6NCVEBGER> explains why your multi-agent \"masterpiece\" is a business failure if it ignores the 4-second human attention threshold. Learn to architect for Time-to-First-Token using micro-model routing, parallel execution, and token streaming.",
+ "audio_url": "https://files.therealworld.ag/attachments/01KRVHW1943YJ1VS2SBA011Q06?content_type=audio%2Fmpeg",
+ "attachment_id": "01KRVHW1943YJ1VS2SBA011Q06",
+ "filename": "Latency Trap (TTFT).mp3",
+ "duration": 154,
+ "msg_id": "01KRVHW26GHHHZKRKC8E931V32"
+}

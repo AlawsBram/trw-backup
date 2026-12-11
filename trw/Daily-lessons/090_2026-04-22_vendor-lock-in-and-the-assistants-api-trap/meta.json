@@ -1,0 +1,13 @@
+{
+ "seq": 90,
+ "author": "IIIIIIIIIII",
+ "author_id": "01GHW6GMWT2Y7EME33488RMS7P",
+ "date": "2026-04-22",
+ "timestamp": 1776890595425,
+ "text": "Vendor Lock-In And The \"Assistants Api\" Trap:\nIn this lesson Guidance Professor <@01GXB088FS86ZDBZA6NCVEBGER> exposes the dangers of vendor lock-in and \"all-in-one\" endpoints like the Assistants API. Learn why outsourcing your memory and state to a single company makes your business fragile, and how to build Architectural Independence so you can swap AI models in seconds without breaking your application.",
+ "audio_url": "https://files.therealworld.ag/attachments/01KPVEX6A1WP3PY567E9V8BX9C?content_type=audio%2Fmpeg",
+ "attachment_id": "01KPVEX6A1WP3PY567E9V8BX9C",
+ "filename": "Vendor Lock-In And The Assistants Api Trap.mp3",
+ "duration": 195,
+ "msg_id": "01KPVEXHWVDZV8D7JGG6R9HJ8R"
+}

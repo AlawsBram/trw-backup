@@ -1,0 +1,13 @@
+{
+ "seq": 33,
+ "author": "IIIIIIIIIII",
+ "author_id": "01GHW6GMWT2Y7EME33488RMS7P",
+ "date": "2026-02-15",
+ "timestamp": 1771192072848,
+ "text": "Server Components VS Client Components (Where The AI Actually Lives):\nIn this lesson Guidance Professor <@01GXB088FS86ZDBZA6NCVEBGER> clarifies the confusion between Server and Client components. Learn why your AI logic and API keys must always live on the server \"The Brain\" while the client \"The Face\" handles user interactions, preventing security leaks and ensuring a faster, professional application.",
+ "audio_url": "https://files.therealworld.ag/attachments/01KHHMC863G71C4EE9C7B6QPXW?content_type=audio%2Fmpeg",
+ "attachment_id": "01KHHMC863G71C4EE9C7B6QPXW",
+ "filename": "Server Components VS Client Components (Where The AI Actually Lives).mp3",
+ "duration": 213,
+ "msg_id": "01KHHMCED5XK8GM2M3WPWBHPJS"
+}

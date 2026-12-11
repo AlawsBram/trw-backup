@@ -1,0 +1,12 @@
+{
+  "name": "lumina-support-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Landing page + AI support agent answering from a private Supabase pgvector knowledge base",
+  "main": "server.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "test": "node --no-warnings --test --test-concurrency=1 tests/rag.test.js tests/store.test.js tests/agent.test.js tests/e2e.test.js"
+  }
+}

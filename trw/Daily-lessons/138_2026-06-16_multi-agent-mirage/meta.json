@@ -1,0 +1,13 @@
+{
+ "seq": 138,
+ "author": "IIIIIIIIIII",
+ "author_id": "01GHW6GMWT2Y7EME33488RMS7P",
+ "date": "2026-06-16",
+ "timestamp": 1781627365171,
+ "text": "Multi-Agent Mirage:\nIn this lesson Guidance Professor <@01GXB088FS86ZDBZA6NCVEBGER> deconstructs the hype surrounding autonomous multi-agent teams. Learn why setting up loops where agents pass context back and forth creates unpredictable latency, compounding errors, and budget-killing token spirals, and discover how to design rock-solid, state-driven procedural paths that keep your systems reliable.",
+ "audio_url": "https://files.therealworld.ag/attachments/01KV8M88GGA6QTJF6JB3AE8ZXS?content_type=audio%2Fmpeg",
+ "attachment_id": "01KV8M88GGA6QTJF6JB3AE8ZXS",
+ "filename": "Multi-Agent Mirage.mp3",
+ "duration": 283,
+ "msg_id": "01KV8M89MJJ2NQC59PF6NXHJTJ"
+}

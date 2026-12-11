@@ -1,0 +1,13 @@
+{
+ "seq": 87,
+ "author": "IIIIIIIIIII",
+ "author_id": "01GHW6GMWT2Y7EME33488RMS7P",
+ "date": "2026-04-19",
+ "timestamp": 1776631593916,
+ "text": "Rag Is Not Just Vector Search (The Dumb Chunk Problem):\nIn this lesson Guidance Professor <@01GXB088FS86ZDBZA6NCVEBGER> debunks the myth of basic \"drag and drop\" RAG. Learn why dumping PDFs into a vector database creates the \"Dumb Chunk\" problem, and how to implement Agentic Retrieval using Query Rewriting, Metadata Filtering, and Reranking to deliver flawless, context-aware AI responses.",
+ "audio_url": "https://files.therealworld.ag/attachments/01KPKQX4BZP1M0FV4JDNEN75S8?content_type=audio%2Fmpeg",
+ "attachment_id": "01KPKQX4BZP1M0FV4JDNEN75S8",
+ "filename": "Rag Is Not Just Vector Search (The Dumb Chunk Problem) .mp3",
+ "duration": 177,
+ "msg_id": "01KPKQXEQSM5JHSP9N8959C8ZV"
+}

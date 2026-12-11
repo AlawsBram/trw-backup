@@ -1,0 +1,13 @@
+{
+ "seq": 54,
+ "author": "IIIIIIIIIII",
+ "author_id": "01GHW6GMWT2Y7EME33488RMS7P",
+ "date": "2026-03-12",
+ "timestamp": 1773327432598,
+ "text": "Auth, Roles, And \"Whose Data Is This?\" In The Next Apps:\nIn this lesson Guidance Professor <@01GXB088FS86ZDBZA6NCVEBGER> breaks down the realities of application security. Learn why a simple login page isn't enough, and how to implement a bulletproof three-layer architecture, Middleware, Centralized Identity, and Row-Level Security, to ensure your AI agents never leak sensitive client data.",
+ "audio_url": "https://files.therealworld.ag/attachments/01KKH8T8SGJKKHDRM2G2ZE05P6?content_type=audio%2Fmpeg",
+ "attachment_id": "01KKH8T8SGJKKHDRM2G2ZE05P6",
+ "filename": "Auth, Roles, And Whose Data Is This In The Next Apps.mp3",
+ "duration": 349,
+ "msg_id": "01KKH8TEJJ2AS43XE3F46X4HX8"
+}

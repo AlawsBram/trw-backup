@@ -1,0 +1,13 @@
+{
+ "seq": 84,
+ "author": "IIIIIIIIIII",
+ "author_id": "01GHW6GMWT2Y7EME33488RMS7P",
+ "date": "2026-04-16",
+ "timestamp": 1776348089743,
+ "text": "Defensive Engineering (Prompt Injection Prevention):\nIn this lesson Guidance Professor <@01GXB088FS86ZDBZA6NCVEBGER> explains the critical dangers of prompt injection and why treating user input casually will destroy your client's business. Learn how to implement Defensive Engineering using Dual-Model Verification, input sandboxing, and hard-coded API boundaries to ensure your agents cannot be tricked into executing catastrophic actions.",
+ "audio_url": "https://files.therealworld.ag/attachments/01KPB9GPZTWDHCA3YGVJFSBANY?content_type=audio%2Fmpeg",
+ "attachment_id": "01KPB9GPZTWDHCA3YGVJFSBANY",
+ "filename": "Defensive Engineering (Prompt Injection Prevention).mp3",
+ "duration": 223,
+ "msg_id": "01KPB9HK6HCAWHHKEXS32FWPFV"
+}

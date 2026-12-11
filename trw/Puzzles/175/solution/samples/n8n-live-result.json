@@ -1,0 +1,80 @@
+{
+  "n8n": "1.123.106",
+  "at": "2026-12-11T18:29:52.846Z",
+  "results": [
+    {
+      "name": "live workflow passes FlowGen validation",
+      "pass": true,
+      "info": "Webhook > If Budget > 5000 > Respond to Webhook > Respond to Webhook 2"
+    },
+    {
+      "name": "n8n import:workflow accepts all generated workflows",
+      "pass": true,
+      "info": "Successfully imported 9 workflows."
+    },
+    {
+      "name": "round-trip identical: New Contact Intake Automation",
+      "pass": true,
+      "info": "7 nodes"
+    },
+    {
+      "name": "round-trip identical: Stripe Payment Failed → Gmail + Slack",
+      "pass": true,
+      "info": "3 nodes"
+    },
+    {
+      "name": "round-trip identical: Form Submission → Slack + Google Sheets",
+      "pass": true,
+      "info": "5 nodes"
+    },
+    {
+      "name": "round-trip identical: Signup → Supabase + Supabase",
+      "pass": true,
+      "info": "5 nodes"
+    },
+    {
+      "name": "round-trip identical: Email → Classify + OpenAI",
+      "pass": true,
+      "info": "5 nodes"
+    },
+    {
+      "name": "round-trip identical: Scheduled → HTTP Request + OpenAI",
+      "pass": true,
+      "info": "4 nodes"
+    },
+    {
+      "name": "round-trip identical: Stripe Checkout Completed → Supabase + Google Sheets",
+      "pass": true,
+      "info": "4 nodes"
+    },
+    {
+      "name": "round-trip identical: Support Intake Automation",
+      "pass": true,
+      "info": "4 nodes"
+    },
+    {
+      "name": "round-trip identical: Form Submission → Respond to Webhook + Respond to Webhook",
+      "pass": true,
+      "info": "4 nodes"
+    },
+    {
+      "name": "activate live workflow",
+      "pass": true
+    },
+    {
+      "name": "n8n started",
+      "pass": true,
+      "info": "28s"
+    },
+    {
+      "name": "budget 9000 -> true branch response",
+      "pass": true,
+      "info": "{\"status\":200,\"json\":{\"ok\":true,\"message\":\"Priority lead - we will call you today\"}}"
+    },
+    {
+      "name": "budget 120 -> false branch response",
+      "pass": true,
+      "info": "{\"status\":200,\"json\":{\"ok\":true,\"message\":\"Thanks, we will be in touch\"}}"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+ "seq": 105,
+ "author": "IIIIIIIIIII",
+ "author_id": "01GHW6GMWT2Y7EME33488RMS7P",
+ "date": "2026-05-08",
+ "timestamp": 1778261266697,
+ "text": "The Backup Fallacy:\nIn this lesson Guidance Professor <@01GXB088FS86ZDBZA6NCVEBGER> delivers a hardcore reality check on data loss and the \"Backup Fallacy.\" Learn why leaving your business on a single VPS or cloud database is a ticking time bomb, and discover how to set up automated, offsite backups so you never lose your clients' data to a hardware failure or account suspension.",
+ "audio_url": "https://files.therealworld.ag/attachments/01KR4A2ZXGPM591FKAM04ZKZ0S?content_type=audio%2Fmpeg",
+ "attachment_id": "01KR4A2ZXGPM591FKAM04ZKZ0S",
+ "filename": "Backup Fallacy.mp3",
+ "duration": 125,
+ "msg_id": "01KR4A3413RQE5C2V7BTWSFCSN"
+}

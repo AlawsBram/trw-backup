@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "AI Website Inspector",
+  "short_name": "Inspector",
+  "version": "1.0.0",
+  "description": "Audit any live page for accessibility, SEO, UX, content and conversion issues, see them highlighted on the page, preview AI-suggested fixes and export a client-ready report.",
+  "minimum_chrome_version": "116",
+  "action": { "default_title": "AI Website Inspector (Alt+Shift+I)", "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png" } },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "background": { "service_worker": "background.js" },
+  "side_panel": { "default_path": "panel/panel.html" },
+  "permissions": ["sidePanel", "scripting", "activeTab", "tabs", "storage"],
+  "host_permissions": ["<all_urls>"],
+  "commands": { "_execute_action": { "suggested_key": { "default": "Alt+Shift+I" }, "description": "Open the inspector" } }
+}

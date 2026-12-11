@@ -1,0 +1,12 @@
+{
+  "name": "opsagent-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Operations Agent: procedures in pgvector, safe plans, approvals, tool permissions, recovery",
+  "main": "server.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "test": "node --no-warnings --test --test-concurrency=1 tests/core.test.js tests/store.test.js tests/engine.test.js tests/e2e.test.js"
+  }
+}

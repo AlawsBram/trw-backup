@@ -1,0 +1,13 @@
+{
+ "seq": 78,
+ "author": "IIIIIIIIIII",
+ "author_id": "01GHW6GMWT2Y7EME33488RMS7P",
+ "date": "2026-04-09",
+ "timestamp": 1775748023807,
+ "text": "Token Economics:\nIn this lesson, Guidance Professor <@01GXB088FS86ZDBZA6NCVEBGER> explains the financial reality of running AI in production. Learn how amateur \"context bloat\" bankrupts clients, and how to implement Token Economics, using context windowing and Model Routing, to drastically cut API costs while maintaining top-tier reasoning capabilities.",
+ "audio_url": "https://files.therealworld.ag/attachments/01KNSD8VSPY5MBSD6CMCCXF1KJ?content_type=audio%2Fmpeg",
+ "attachment_id": "01KNSD8VSPY5MBSD6CMCCXF1KJ",
+ "filename": "Token Economics.mp3",
+ "duration": 173,
+ "msg_id": "01KNSD91815W9641DFAP4FWBCX"
+}

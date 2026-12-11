@@ -1,0 +1,13 @@
+{
+ "seq": 81,
+ "author": "IIIIIIIIIII",
+ "author_id": "01GHW6GMWT2Y7EME33488RMS7P",
+ "date": "2026-04-12",
+ "timestamp": 1776005091264,
+ "text": "Async Jobs & Queues:\nIn this lesson Guidance Professor <@01GXB088FS86ZDBZA6NCVEBGER> explains why long-running AI tasks cause server timeouts and broken user experiences. Learn how to stop treating AI generations like simple database queries, and discover how to implement Asynchronous Jobs and Queues to run heavy processes in the background without freezing the UI.",
+ "audio_url": "https://files.therealworld.ag/attachments/01KP12DB51VDK7B3C08CYG1N73?content_type=audio%2Fmpeg",
+ "attachment_id": "01KP12DB51VDK7B3C08CYG1N73",
+ "filename": "Async Jobs & Queues.mp3",
+ "duration": 197,
+ "msg_id": "01KP12E3NCJNFBKCP6C30N2CAK"
+}

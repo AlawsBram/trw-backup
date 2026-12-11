@@ -1,0 +1,13 @@
+{
+ "seq": 108,
+ "author": "IIIIIIIIIII",
+ "author_id": "01GHW6GMWT2Y7EME33488RMS7P",
+ "date": "2026-05-11",
+ "timestamp": 1778516739745,
+ "text": "Code Security In 2026:\nIn this lesson Guidance Professor <@01GXB088FS86ZDBZA6NCVEBGER> explains why the AI era has completely killed \"security by obscurity.\" Learn how models are uncovering decades-old zero-day exploits, and discover why you must implement paranoid API boundaries and automated vulnerability scanning to protect your applications from autonomous threats.",
+ "audio_url": "https://files.therealworld.ag/attachments/01KRBXQ05PBD2NXBV8KPQJXCCH?content_type=audio%2Fmpeg",
+ "attachment_id": "01KRBXQ05PBD2NXBV8KPQJXCCH",
+ "filename": "Code Security.mp3",
+ "duration": 156,
+ "msg_id": "01KRBXQHD34HWTC5QH7FC5C7R3"
+}

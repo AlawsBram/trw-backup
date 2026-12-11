@@ -1,0 +1,13 @@
+{
+ "seq": 117,
+ "author": "IIIIIIIIIII",
+ "author_id": "01GHW6GMWT2Y7EME33488RMS7P",
+ "date": "2026-05-20",
+ "timestamp": 1779304462880,
+ "text": "The Statefulness Illusion:\nIn this lesson Guidance Professor <@01GXB088FS86ZDBZA6NCVEBGER> explains why assuming an AI \"remembers\" a user is a fundamental architectural flaw. Learn why LLMs are entirely stateless engines and how to use State Injection to build an external, deterministic memory vault that scales without bloated, expensive context windows.",
+ "audio_url": "https://files.therealworld.ag/attachments/01KS3CYQPMF47TQ5C701TN4VBM?content_type=audio%2Fmpeg",
+ "attachment_id": "01KS3CYQPMF47TQ5C701TN4VBM",
+ "filename": "Statefulness Illusion.mp3",
+ "duration": 182,
+ "msg_id": "01KS3CYYB0P1WD25WHMGWF3AXC"
+}

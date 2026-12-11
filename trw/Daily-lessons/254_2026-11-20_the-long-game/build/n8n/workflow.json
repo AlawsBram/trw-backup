@@ -1,0 +1,229 @@
+{
+  "name": "Long Game - Outreach Nurture Drafts",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Weekdays 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE_YOUR_GOOGLE_SHEET_URL_HERE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Get Leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Long game: pick every lead whose next_touch has arrived and build the right value-first touch.\nconst TOUCHES = [\n  { subject: \"quick thing I noticed on {business}'s site\",\n    body: \"Hi {first_name},\\n\\nI was looking at how {business} handles enquiries after hours. [Specific observation here.] Most {niche} businesses I look at lose some of those people to whoever answers first. No pitch, just thought it was worth flagging.\\n\\nCheers\" },\n  { subject: \"90-second video for {business}\",\n    body: \"Hi {first_name},\\n\\nI recorded a short video walking through your booking flow and 2 small fixes that should catch more evening enquiries: [Loom link]. Free to use whether or not we ever talk.\\n\\nCheers\" },\n  { subject: \"worth a 15-min chat?\",\n    body: \"Hi {first_name},\\n\\nIf catching after-hours enquiries is on your list for this year, I build simple AI receptionists that answer and book 24/7. Happy to show you one running for another {niche} business in 15 minutes. If the timing's wrong, no problem, I'll keep sending the odd useful thing.\\n\\nCheers\" },\n  { subject: \"what one {niche} business changed\",\n    body: \"Hi {first_name},\\n\\nShort story: [a business like yours] added an instant reply to their web enquiries and booked [X] extra appointments in a month. What they set up:\\n- [step 1]\\n- [step 2]\\n- [step 3]\\nYou could copy most of it yourself.\\n\\nCheers\" },\n  { subject: \"free template for {niche} businesses\",\n    body: \"Hi {first_name},\\n\\nI put together a [checklist / template] that {niche} businesses use to [benefit]. Here it is: [link]. Hope it's useful.\\n\\nCheers\" },\n  { subject: \"still on your radar?\",\n    body: \"Hi {first_name},\\n\\nI've sent a few ideas over the past months. Is automating bookings or enquiries something for this year, next year, or never? One word reply is perfect, and \\\"never\\\" is a totally fine answer. I'll stop emailing.\\n\\nCheers\" },\n];\nconst GAP_DAYS = 21;      // days between touches\nconst DAILY_CAP = 25;     // survival rule: never draft more than this per day\n\nconst toISO = (d) => d.toISOString().slice(0, 10);\nconst today = toISO(new Date());\nconst fill = (t, r) => t\n  .replace(/\\{first_name\\}/g, r.first_name || 'there')\n  .replace(/\\{business\\}/g, r.business || 'your business')\n  .replace(/\\{niche\\}/g, r.niche || 'local');\n\nconst out = [];\nfor (const item of $input.all()) {\n  const r = item.json;\n  const stage = String(r.stage || '').trim().toLowerCase();\n  if (!r.email || stage === 'client' || stage === 'stop') continue;\n  const due = String(r.next_touch || '').trim().slice(0, 10);\n  if (due && due > today) continue; // not due yet (empty = due now)\n  const count = parseInt(r.touch_count, 10) || 0;\n  // touches 1-6, then loop over touches 4-6 forever (no lead dies)\n  const idx = count < 6 ? count : 3 + ((count - 6) % 3);\n  const t = TOUCHES[idx];\n  const next = new Date(); next.setDate(next.getDate() + GAP_DAYS);\n  out.push({ json: {\n    email: r.email,\n    subject: fill(t.subject, r),\n    body: fill(t.body, r),\n    touch_number: idx + 1,\n    touch_count: count + 1,\n    last_touch: today,\n    next_touch: toISO(next),\n    stage: stage === 'cold' || stage === '' ? 'nurture' : stage,\n  }});\n  if (out.length >= DAILY_CAP) break;\n}\nreturn out;\n"
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Pick Due Leads + Touch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.body }}",
+        "options": {
+          "sendTo": "={{ $json.email }}"
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Create Gmail Draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE_YOUR_GOOGLE_SHEET_URL_HERE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $('Pick Due Leads + Touch').item.json.email }}",
+            "touch_count": "={{ $('Pick Due Leads + Touch').item.json.touch_count }}",
+            "last_touch": "={{ $('Pick Due Leads + Touch').item.json.last_touch }}",
+            "next_touch": "={{ $('Pick Due Leads + Touch').item.json.next_touch }}",
+            "stage": "={{ $('Pick Due Leads + Touch').item.json.stage }}"
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "touch_count",
+              "displayName": "touch_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_touch",
+              "displayName": "last_touch",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "next_touch",
+              "displayName": "next_touch",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Update Lead",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Long Game nurture\nCreates Gmail DRAFTS only (you review + send).\nSet Google Sheets + Gmail credentials, paste your sheet URL in both Sheets nodes.\nSheet tab `Leads` columns: email, first_name, business, niche, stage, touch_count, last_touch, next_touch, notes.\nDaily cap + 21-day gap set at top of the Code node.",
+        "height": 220,
+        "width": 420
+      },
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -280
+      ]
+    }
+  ],
+  "connections": {
+    "Weekdays 08:00": {
+      "main": [
+        [
+          {
+            "node": "Get Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Leads": {
+      "main": [
+        [
+          {
+            "node": "Pick Due Leads + Touch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Due Leads + Touch": {
+      "main": [
+        [
+          {
+            "node": "Create Gmail Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Gmail Draft": {
+      "main": [
+        [
+          {
+            "node": "Update Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

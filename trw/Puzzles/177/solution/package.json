@@ -1,0 +1,11 @@
+{
+  "name": "ai-website-inspector",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chrome MV3 extension that audits live web pages (a11y, SEO, UX, content, conversion), highlights issues on the page and previews reversible fixes.",
+  "scripts": {
+    "test": "node --test tests/unit.test.js",
+    "site": "python3 tools/serve.py 8177",
+    "e2e": "python3 tools/ext_check.py"
+  }
+}

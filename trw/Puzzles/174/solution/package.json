@@ -1,0 +1,12 @@
+{
+  "name": "neuronex-lead-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Lead Qualification Agent: adaptive chat, code-based lead scoring, booking, dashboard with overrides, Supabase store",
+  "main": "server.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "test": "node --no-warnings --test --test-concurrency=1 tests/nlu.test.js tests/scoring.test.js tests/agent.test.js tests/store.test.js tests/e2e.test.js"
+  }
+}

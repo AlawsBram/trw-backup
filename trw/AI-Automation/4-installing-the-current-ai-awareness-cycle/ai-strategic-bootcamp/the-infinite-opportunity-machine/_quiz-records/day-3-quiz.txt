@@ -1,6 +1,46 @@
 QUIZ: Day 3 Quiz
 Opened from lesson: day-3-the-price-is-a-lever
-Answered: 2026-12-11 11:08 UTC
-Result: DID NOT PASS after 4 attempts
+Answered: 2026-12-11 12:05 UTC
+Result: DID NOT PASS after 5 attempts
 ======================================================================
+
+Q1. You've found 10 gaps at the barber. What does the lesson say happens if you pitch all 10 at once, and what's the move instead?
+      1) They freeze and buy nothing, so lead with the one offer that brings you the most monthly income
+      2) They freeze and buy nothing, so lead with the rebooking system, since it can be worth a small fortune
+  [X] 3) They freeze and buy nothing, so lead with the one offer that fixes their biggest, most obvious gap
+  ANSWER: They freeze and buy nothing, so lead with the one offer that fixes their biggest, most obvious gap
+  WHY: The lesson says that if you drop 10 offers at once the client will freeze, feel sold to and buy nothing; lead with the one that picks their biggest, most obvious gap, so one strong offer, not a menu.
+  SOURCE LESSON: Day 3 Quiz
+
+Q2. The lesson says a good price isn't guessed. What three things do you reason it from?
+  [X] 1) How much the business has to risk to say yes, how much they already trust you, and what you can honestly promise to deliver
+      2) How much profit the business is showing, how much they already trust you, and what you can honestly promise to deliver
+      3) How much the business has to risk to say yes, how long the system takes you to build, and what you can honestly promise to deliver
+  ANSWER: How much the business has to risk to say yes, how much they already trust you, and what you can honestly promise to deliver
+  WHY: The lesson states a good price comes from three things: risk to say yes, how much they already trust you, and what you can honestly promise to deliver.
+  SOURCE LESSON: Day 3 Quiz
+
+Q3. Same rebooking system, two ways to package it: $150 a month all in, or $450 to build plus $40 a month. Why does the lesson say the second is the easier yes for a small business?
+      1) The bigger upfront fee shows the barber you're serious, which builds his trust faster than a monthly retainer
+  [X] 2) The big number comes out of cash he already has sitting in the account, and the part that repeats is small enough that there's barely any risk month to month
+      3) The small monthly payment gives him a chance every month to ask whether he still needs it, which keeps you accountable
+  ANSWER: The big number comes out of cash he already has sitting in the account, and the part that repeats is small enough that there's barely any risk month to month
+  WHY: The lesson says the big number comes out of cash he already has, businesses are more comfortable spending money they already have, and the small repeating part leaves barely any risk month to month.
+  SOURCE LESSON: Day 3 Quiz
+
+Q4. Why does the lesson say a big monthly retainer raises your risk too, and when is it justified?
+      1) You'll have less cash upfront to cover the build, so it's justified once the build fee is paid off
+      2) You've signed up to keep proving you're worth it every month, so it's justified once the client trusts you
+  [X] 3) You've signed up to keep proving you're worth it every month, forever, so it's justified only when you can promise an ongoing result you can measure
+  ANSWER: You've signed up to keep proving you're worth it every month, forever, so it's justified only when you can promise an ongoing result you can measure
+  WHY: The lesson says taking $150 a month signs you up to keep proving you're worth it forever, and it's earned only if you can genuinely promise an ongoing result you can measure.
+  SOURCE LESSON: Day 3 Quiz
+
+Q5. The barber is barely showing a profit, makes $40 a cut, and a returning customer is worth a few hundred a year. How does the lesson say to read this before pitching a $450 system?
+  [X] 1) Low profit often just means he's pouring money back into growth, so look at margins and return: a system that brings back a handful of customers pays for itself almost immediately
+      2) Low profit means there's no real money there, so lead with the $150 monthly version to avoid a big upfront ask
+      3) Low profit means he's pouring everything back into growth and has no cash left for a build fee, so keep the whole price monthly
+  ANSWER: Low profit often just means he's pouring money back into growth, so look at margins and return: a system that brings back a handful of customers pays for itself almost immediately
+  WHY: The lesson says low profit is often just reinvestment in growth; look at margins and return per dollar spent, and a $450 system bringing back a handful of customers pays for itself almost immediately.
+  SOURCE LESSON: Day 3 Quiz
 

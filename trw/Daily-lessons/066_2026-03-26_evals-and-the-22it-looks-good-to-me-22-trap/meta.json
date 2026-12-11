@@ -1,0 +1,13 @@
+{
+ "seq": 66,
+ "author": "IIIIIIIIIII",
+ "author_id": "01GHW6GMWT2Y7EME33488RMS7P",
+ "date": "2026-03-26",
+ "timestamp": 1774553161895,
+ "text": "Evals And The \"It Looks Good To Me\" Trap:\nIn this lesson Guidance Professor <@01GXB088FS86ZDBZA6NCVEBGER> dismantles the dangerous habit of manual prompt testing. Learn why the \"It looks good to me\" trap destroys client trust, and how to build a production-grade Evaluation protocol (Evals) using a \"Golden Dataset\" to mathematically prove your AI agents won't fail in the real world.",
+ "audio_url": "https://files.therealworld.ag/attachments/01KMNSR1QXS53T1CGBBJB3XZ8V?content_type=audio%2Fmpeg",
+ "attachment_id": "01KMNSR1QXS53T1CGBBJB3XZ8V",
+ "filename": "Evals And The %22It Looks Good To Me%22 Trap.mp3",
+ "duration": 243,
+ "msg_id": "01KMNSRQEXTQY36BJMK1KR4CDD"
+}

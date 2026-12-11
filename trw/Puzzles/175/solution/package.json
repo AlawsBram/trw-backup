@@ -1,0 +1,14 @@
+{
+  "name": "flowgen-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Workflow Generator: plain English -> validated, importable n8n workflow JSON",
+  "main": "server.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "test": "node --no-warnings --test --test-concurrency=1 tests/core.test.js tests/n8n-real.test.js tests/store.test.js tests/e2e.test.js",
+    "n8n:live": "node tools/n8n-live-check.js",
+    "schema:extract": "node tools/extract-n8n-schema.js"
+  }
+}

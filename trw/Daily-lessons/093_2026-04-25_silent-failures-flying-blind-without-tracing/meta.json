@@ -1,0 +1,13 @@
+{
+ "seq": 93,
+ "author": "IIIIIIIIIII",
+ "author_id": "01GHW6GMWT2Y7EME33488RMS7P",
+ "date": "2026-04-25",
+ "timestamp": 1777132168428,
+ "text": "Silent Failures (Flying Blind Without Tracing):\nIn this lesson Guidance Professor <@01GXB088FS86ZDBZA6NCVEBGER> tackles the nightmare of \"Silent Failures\" in AI apps. Learn why language models don't give you error codes when they mess up, and discover how to use LLM Observability platforms to trace prompts, tool payloads, and latency so you can diagnose bugs like a true software engineer.",
+ "audio_url": "https://files.therealworld.ag/attachments/01KQ2N9QNCZ8TK8XQVZKCFJDSN?content_type=audio%2Fmpeg",
+ "attachment_id": "01KQ2N9QNCZ8TK8XQVZKCFJDSN",
+ "filename": "Silent Failures (Flying Blind Without Tracing).mp3",
+ "duration": 147,
+ "msg_id": "01KQ2N9S0FMPC8QMM0TRZKSFZ8"
+}
