@@ -1,0 +1,12 @@
+{
+  "name": "priceengine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dynamic pricing engine: multi-signal recommendations, guard rails, approvals, AI explanations, full history",
+  "main": "server.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "test": "node --no-warnings --test --test-concurrency=1 tests/engine.test.js tests/service.test.js tests/explain.test.js tests/e2e.test.js"
+  }
+}
