@@ -1,0 +1,85 @@
+{
+  "_comment": "Gesture mappings + tuning. Edit and save: the running app reloads it (or press r). Actions: move_cursor pause_cursor click_drag left_click double_click right_click middle_click scroll hscroll volume_dial volume_up volume_down mute play_pause next_track prev_track none key:<combo>. Per-hand overrides go in hands.Left / hands.Right; a gesture value may also be {\"action\":..., \"stable_ms\":..., \"cooldown_ms\":..., \"repeat_ms\":...}.",
+  "camera": {
+    "index": 0,
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "mirror": true
+  },
+  "detection": {
+    "model": "models/hand_landmarker.task",
+    "max_hands": 2,
+    "min_detection_confidence": 0.6,
+    "min_presence_confidence": 0.5,
+    "min_tracking_confidence": 0.5,
+    "inference_width": 640
+  },
+  "start_enabled": true,
+  "screen": null,
+  "cursor": {
+    "anchor": "index_knuckle",
+    "control_hand": "any",
+    "active_region": [
+      0.18,
+      0.15,
+      0.82,
+      0.72
+    ],
+    "min_cutoff": 1.2,
+    "beta": 0.012,
+    "deadzone_px": 1.5,
+    "pinch_freeze_ms": 220
+  },
+  "timing": {
+    "stable_ms": 120,
+    "stable_frames": 2,
+    "release_ms": 140,
+    "cooldown_ms": 600,
+    "repeat_ms": 350,
+    "drag_hold_ms": 380,
+    "lost_hand_ms": 250
+  },
+  "thresholds": {
+    "extended_on": 0.62,
+    "extended_off": 0.4,
+    "pinch_on": 0.25,
+    "pinch_off": 0.42,
+    "click_move_px": 30,
+    "thumb_vertical": 0.55
+  },
+  "scroll": {
+    "gain": 40.0,
+    "invert": false,
+    "deadzone": 0.004
+  },
+  "volume": {
+    "step": 5,
+    "dial_distance": 0.045
+  },
+  "hands": {
+    "default": {
+      "point": "move_cursor",
+      "pinch": "click_drag",
+      "middle_pinch": "right_click",
+      "two_fingers": "scroll",
+      "three_fingers": "volume_dial",
+      "open_palm": "pause_cursor",
+      "fist": "none",
+      "thumbs_up": "volume_up",
+      "thumbs_down": "volume_down",
+      "call": "mute"
+    },
+    "Left": {
+      "two_fingers": {
+        "action": "scroll",
+        "stable_ms": 100
+      }
+    },
+    "Right": {}
+  },
+  "hotkeys": {
+    "toggle": "<ctrl>+<alt>+g",
+    "quit": "<ctrl>+<alt>+q"
+  }
+}

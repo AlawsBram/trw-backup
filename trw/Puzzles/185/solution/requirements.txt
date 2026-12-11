@@ -1,0 +1,5 @@
+# Python 3.10+ (tested on 3.12.3)
+mediapipe==1.3.0          # Hand Landmarker (Tasks API); pulls in opencv-contrib-python + numpy
+numpy>=1.26
+pynput>=1.7               # real mouse/keyboard + global hotkeys (python-xlib comes with it on Linux)
+# Windows volume (optional; otherwise media keys are used):  pycaw comtypes

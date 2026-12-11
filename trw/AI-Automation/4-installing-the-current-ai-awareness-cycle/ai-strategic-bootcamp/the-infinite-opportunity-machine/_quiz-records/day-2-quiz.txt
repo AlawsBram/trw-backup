@@ -1,0 +1,54 @@
+QUIZ: Day 2 Quiz
+Opened from lesson: day-2-before-after-the-website
+Answered: 2026-12-11 10:53 UTC
+Result: PASSED (attempt 1)
+======================================================================
+
+Q1. The barber's Tuesdays are dead. Which offer does the lesson tie to filling a dead Tuesday?
+      1) A content system that turns the cuts they're already doing into posts that pull new people in
+  [X] 2) A small local ad budget pointed at the right postcode
+      3) A refer-a-mate system that rewards customers for bringing someone in
+  ANSWER: A small local ad budget pointed at the right postcode
+  WHY: The lesson never mentions dead Tuesdays, so this is the closest inference rather than a stated answer. Among the traffic sources listed above the website, a local ad aimed at nearby people is the one you can switch on to fill a slow slot, while referral schemes aren't mentioned at all.
+  SOURCE LESSON: day-2-before-after-the-website
+
+Q2. Someone messages the barber's Instagram asking how much for a skin paint, and the barber sees it four hours later. What does the lesson say has happened, and what's the offer?
+  [X] 1) They've already booked somewhere else, and the offer is a system that replies instantly
+      2) They forget and don't turn up, and the offer is a reminder that texts them the day before
+      3) They gave up trying to call during opening hours, and the offer is an online booking system
+  ANSWER: They've already booked somewhere else, and the offer is a system that replies instantly
+  WHY: The lesson asks whether anyone replies to a message and how fast, and warns that otherwise the person just vanishes. A four-hour delay is that kind of gap below the website, and every gap there is something you can build and sell. The lesson never names this exact offer, so 'a system that replies instantly' is the closest fit to its logic.
+  SOURCE LESSON: day-2-before-after-the-website
+
+Q3. Why does the lesson call the day-before reminder an easy yes?
+      1) It gets customers back in the chair every three weeks, which can be worth a small fortune
+      2) Once it's in place, half the other systems get easier
+  [X] 3) It saves the barber cash directly, because a no-show is an empty slot they don't get back
+  ANSWER: It saves the barber cash directly, because a no-show is an empty slot they don't get back
+  WHY: The transcript never uses the phrase 'easy yes', so this answer is inferred from its logic. The lesson ties the reminder to making sure customers 'actually turn up', and a no-show is an empty slot that costs the barber money directly.
+  SOURCE LESSON: day-2-before-after-the-website
+
+Q4. Most barbers have no clue who their customers are. Why does the lesson say a simple CRM matters beyond just having names and numbers?
+      1) It saves the barber cash directly by filling empty slots
+  [X] 2) Once they've got that list, half the other systems get easier
+      3) It feeds reviews back up to the top of the hourglass
+  ANSWER: Once they've got that list, half the other systems get easier
+  WHY: This transcript never mentions a CRM, so this is an inference from the lesson's logic. The lesson's gaps below the website include reminders and messaging customers to bring them back, and those depend on knowing who the customers are, so a customer list is what makes the other systems easier.
+  SOURCE LESSON: day-2-before-after-the-website
+
+Q5. When does the lesson say to ask for a Google review, and why does it matter for the whole hourglass?
+  [X] 1) Right after the cut, while the customer is happy in the chair, because the reviews feed back up to the top and bring more people in
+      2) The day before the appointment, alongside the reminder, because reviews cut down on no-shows
+      3) About three weeks after the cut, alongside the rebooking nudge, because reviews bring that customer back
+  ANSWER: Right after the cut, while the customer is happy in the chair, because the reviews feed back up to the top and bring more people in
+  WHY: The lesson never gives an exact time to ask for a review. It does list 'asking happy customers to leave a review' as a way people find the barber, which puts reviews in the traffic section at the top of the hourglass, so this is the only choice that fits the lesson.
+  SOURCE LESSON: day-2-before-after-the-website
+
+Q6. Why does the lesson call these offers the easiest sale there is?
+      1) Each system is simple enough that you can build it without writing any code
+      2) You already found the gaps by looking, so bringing up the price is the easy part
+  [X] 3) You're selling to a client who already paid you, already talked to you, and already trusts you, so there's no cold outreach
+  ANSWER: You're selling to a client who already paid you, already talked to you, and already trusts you, so there's no cold outreach
+  WHY: The transcript never uses the phrase 'easiest sale', but it starts from a client who is already happy and paying you every month, and tells you to sell to them instead of chasing the next client. That makes it a warm sale to someone who already trusts you, with no cold outreach.
+  SOURCE LESSON: day-2-before-after-the-website
+

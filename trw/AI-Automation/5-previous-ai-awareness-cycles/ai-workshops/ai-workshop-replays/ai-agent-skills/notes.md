@@ -1,0 +1,6 @@
+# AI Agent Skills
+
+> **Course:** AI Workshops  
+> **Module:** AI Workshop Replays
+
+*(notes pending)*

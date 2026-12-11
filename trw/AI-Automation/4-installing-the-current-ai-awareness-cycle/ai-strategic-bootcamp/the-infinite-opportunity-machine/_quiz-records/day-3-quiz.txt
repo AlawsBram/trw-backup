@@ -1,0 +1,6 @@
+QUIZ: Day 3 Quiz
+Opened from lesson: day-3-the-price-is-a-lever
+Answered: 2026-12-11 11:08 UTC
+Result: DID NOT PASS after 4 attempts
+======================================================================
+

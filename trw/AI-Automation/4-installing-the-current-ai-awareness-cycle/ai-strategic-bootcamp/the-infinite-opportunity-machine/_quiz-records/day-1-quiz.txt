@@ -1,0 +1,46 @@
+QUIZ: Day 1 Quiz
+Opened from lesson: day-1-the-website-is-in-the-middle
+Answered: 2026-12-11 08:28 UTC
+Result: (not shown)
+======================================================================
+
+Q1. A barber asks happy customers to leave a review. Where does that sit in the hourglass?
+      1) Below the website, in conversion, because it happens after the customer has already had the cut
+  [X] 2) Above and below as reviews help bring customers in and gather new customers
+      3) Above the website, in traffic, because it's part of how people find the business
+  ANSWER: Above and below as reviews help bring customers in and gather new customers
+  WHY: The lesson says the website sits in the middle of a bigger machine and asks you to look at the whole business: where customers appear and where money comes in. A review is collected below the website, after the cut, but it then helps bring new customers in above it, so it sits in both places.
+  SOURCE LESSON: day-1-the-website-is-in-the-middle
+
+Q2. After a cut, the barber never messages the customer again to get them back in 3 weeks. Where does that gap sit?
+  [X] 1) Below the website, in conversion, because it's part of what happens after someone arrives
+      2) Above the website, in traffic, because it's about bringing people back to the business
+      3) In the middle, because rebooking should be handled by the website itself
+  ANSWER: Below the website, in conversion, because it's part of what happens after someone arrives
+  WHY: The lesson says the website sits in the middle of a bigger machine and stresses client lifetime value, meaning what a client is worth across the year. Getting an existing customer to rebook happens after they have arrived, so it sits below the website rather than in traffic above it or in the website itself.
+  SOURCE LESSON: day-1-the-website-is-in-the-middle
+
+Q3. The lesson says the business owner doesn't lie awake dreaming about a website. What do they actually want, and where does it live?
+      1) A better website, which is the middle piece you already built
+      2) More traffic, which lives above the website
+  [X] 3) More customers and more money, which live in the parts around the website you haven't touched yet
+  ANSWER: More customers and more money, which live in the parts around the website you haven't touched yet
+  WHY: The lesson says a website is not the end of anything because it sits in the middle of a much bigger machine. Real value comes from looking at the whole business, meaning where money comes in, where it leaks out, and where customers appear and vanish.
+  SOURCE LESSON: day-1-the-website-is-in-the-middle
+
+Q4. You draw the hourglass for a business and count the question marks. What does that number tells you?
+  [X] 1) Roughly how many things you can sell them
+      2) How many things you need to build first, before you pitch them anything
+      3) How many visitors are vanishing after they land on the site
+  ANSWER: Roughly how many things you can sell them
+  WHY: The lesson says the website sits in the middle of a much bigger machine and connects this to client lifetime value, meaning how much one client pays you over time. Each question mark in the hourglass is a gap in that machine and a chance to sell them something else. Note that the transcript never mentions the hourglass directly, so this answer is inferred from those ideas.
+  SOURCE LESSON: day-1-the-website-is-in-the-middle
+
+Q5. The lesson finds a pile of question marks on the barber in about 30 seconds. How?
+      1) By asking the owner how people are meant to find the website
+  [X] 2) By drawing the hourglass with a pen and looking at the business properly, without writing a single line of code
+      3) By building out the booking and reminder system and seeing where it breaks
+  ANSWER: By drawing the hourglass with a pen and looking at the business properly, without writing a single line of code
+  WHY: The transcript never mentions the hourglass itself, so this is inferred from the lesson's message: think before you touch the tools, and look at the whole business to spot what's stopping it ('Don't solve it, don't build anything, just spot it'). That rules out building the system first.
+  SOURCE LESSON: day-1-the-website-is-in-the-middle
+

@@ -1,0 +1,1 @@
+{ "name": "jobqueue", "private": true, "scripts": { "start": "node server.js", "worker": "node worker.js", "test": "node --test tests/core.test.js tests/store.test.js tests/e2e.test.js" }, "engines": { "node": ">=22.5" } }

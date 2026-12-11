@@ -1,0 +1,146 @@
+{
+ "01_wood_tilted.jpg": {
+  "quad": [
+   [
+    758.6,
+    186.1
+   ],
+   [
+    1782.7,
+    298.1
+   ],
+   [
+    1535.1,
+    1442.0
+   ],
+   [
+    740.2,
+    1375.0
+   ]
+  ],
+  "page": 0,
+  "text": "Python Programming\nGuide for Beginners\n\nPython is a powerful, high-level programming language. It is easy to learn and has a large standard library. Python is widely used in web development, data analysis, artificial intelligence, and more.\n\nWhat you will learn:\n\nVariables and Data Types\nControl Flow\nFunctions\nLists and Dictionaries\nFile Handling",
+  "background": "wood",
+  "sideways": false
+ },
+ "02_desk_perspective.jpg": {
+  "quad": [
+   [
+    671.4,
+    369.5
+   ],
+   [
+    1701.4,
+    306.1
+   ],
+   [
+    1548.6,
+    1249.9
+   ],
+   [
+    838.5,
+    1328.2
+   ]
+  ],
+  "page": 1,
+  "text": "Variables and Data Types\n\nIn Python, variables are used to store data values. You do not need to declare a type; the interpreter works it out when the program runs.\n\nExamples:\n\nname = \"Alice\"\nage = 25\nheight = 1.75\nis_student = True\n\nStrings, integers, floats and booleans are the four basic types you will meet first. Lists and dictionaries come next.",
+  "background": "desk",
+  "sideways": false
+ },
+ "03_fabric_rotated.jpg": {
+  "quad": [
+   [
+    1196.7,
+    206.7
+   ],
+   [
+    1862.3,
+    697.2
+   ],
+   [
+    1202.8,
+    1489.4
+   ],
+   [
+    632.4,
+    1073.8
+   ]
+  ],
+  "page": 2,
+  "text": "Control Flow\n\nControl flow statements help your program make decisions and repeat work. Indentation shows which lines belong to each block.\n\nExamples:\n\nif statement\nfor loops\nwhile loops\nbreak and continue\n\nA loop that never changes its condition will run forever, so always make sure something inside the loop moves it towards the end.",
+  "background": "fabric",
+  "sideways": false
+ },
+ "04_light_table.jpg": {
+  "quad": [
+   [
+    651.3,
+    238.4
+   ],
+   [
+    1676.7,
+    181.8
+   ],
+   [
+    1655.5,
+    1449.2
+   ],
+   [
+    810.0,
+    1487.6
+   ]
+  ],
+  "page": 3,
+  "text": "Functions\n\nFunctions are reusable blocks of code. They take inputs called parameters and can return a result to the caller.\n\nExample:\n\ndef greet(name):\n    return \"Hello, \" + name\n\nprint(greet(\"Alice\"))\n\nSmall functions with clear names make a program much easier to read, test and change later.",
+  "background": "light",
+  "sideways": false
+ },
+ "05_landscape_shot.jpg": {
+  "quad": [
+   [
+    243.5,
+    397.1
+   ],
+   [
+    2093.5,
+    267.5
+   ],
+   [
+    1949.3,
+    1294.0
+   ],
+   [
+    537.1,
+    1369.3
+   ]
+  ],
+  "page": 0,
+  "text": "Python Programming\nGuide for Beginners\n\nPython is a powerful, high-level programming language. It is easy to learn and has a large standard library. Python is widely used in web development, data analysis, artificial intelligence, and more.\n\nWhat you will learn:\n\nVariables and Data Types\nControl Flow\nFunctions\nLists and Dictionaries\nFile Handling",
+  "background": "wood",
+  "sideways": true
+ },
+ "06_strong_shadow.jpg": {
+  "quad": [
+   [
+    857.0,
+    427.2
+   ],
+   [
+    1645.6,
+    307.9
+   ],
+   [
+    1766.3,
+    1555.1
+   ],
+   [
+    773.7,
+    1575.0
+   ]
+  ],
+  "page": 1,
+  "text": "Variables and Data Types\n\nIn Python, variables are used to store data values. You do not need to declare a type; the interpreter works it out when the program runs.\n\nExamples:\n\nname = \"Alice\"\nage = 25\nheight = 1.75\nis_student = True\n\nStrings, integers, floats and booleans are the four basic types you will meet first. Lists and dictionaries come next.",
+  "background": "desk",
+  "sideways": false
+ }
+}

@@ -1,0 +1,54 @@
+QUIZ: Day 0 Quiz
+Opened from lesson: day-0-stop-building-random-stuff
+Answered: 2026-12-11 08:26 UTC
+Result: (not shown)
+======================================================================
+
+Q1. Knowing how to use a tool doesn't make you valuable. What does?
+      1) Knowing how to build faster than everyone else using the same tools
+  [X] 2) Knowing where to point the tool
+      3) Knowing more tools: AI, websites, automations, APIs, and agents
+  ANSWER: Knowing where to point the tool
+  WHY: The lesson says knowing how to build something doesn't mean you know what should be built. What makes you valuable is finding what is actually stopping a business from growing and deciding what to prioritize, which means knowing where to point the tool.
+  SOURCE LESSON: day-0-stop-building-random-stuff
+
+Q2. Why is "I want more sales" useless, while "I need an extra $2,000 a month within 60 days" works?
+      1) The second one has vision behind it, so the owner can see the whole business
+      2) The second one is smaller and more attainable, so it's easier to hit
+  [X] 3) The second one is specific and time-bounded, so you can start asking real questions: how many sales, how many leads, how much traffic
+  ANSWER: The second one is specific and time-bounded, so you can start asking real questions: how many sales, how many leads, how much traffic
+  WHY: The lesson says to begin with what is really holding a business back from growing, and to follow the journey from traffic to leads to conversions. A specific, time-bound goal lets you work backward through those stages to figure out what needs to happen.
+  SOURCE LESSON: day-0-stop-building-random-stuff
+
+Q3. What is strategy?
+  [X] 1) Getting so clear on the destination that the path starts showing itself
+      2) Building stuff and testing it to see what works
+      3) Zooming out to see where money comes in, where it leaks out, and where customers vanish
+  ANSWER: Getting so clear on the destination that the path starts showing itself
+  WHY: The lesson's order is vision, then strategy, then system. Zooming out to see the whole business is the vision step, so strategy is the next step: knowing where you're going and deciding priorities so the path becomes clear, rather than building things to see what works.
+  SOURCE LESSON: day-0-stop-building-random-stuff
+
+Q4. Most beginners don't have a tech problem. What problem do they have?
+      1) A strategy problem: they set wishes instead of SMART goals
+  [X] 2) A vision problem: they're so busy asking "how do I build this?" that they never ask "should I even build this?"
+      3) A client problem: they stop after one job instead of growing client lifetime value
+  ANSWER: A vision problem: they're so busy asking "how do I build this?" that they never ask "should I even build this?"
+  WHY: The lesson says that knowing how to build something doesn't mean you know what should be built, and the course aims to train your vision, starting with vision before strategy, system and implementation.
+  SOURCE LESSON: day-0-stop-building-random-stuff
+
+Q5. What are the three questions the lesson says to ask every time you look at a business?
+      1) Should I even build this? Is this actually the biggest problem? If I fix it, does the business make more money?
+      2) How many sales is that? How many leads? How much traffic do we need?
+  [X] 3) What's the actual goal? What's stopping them from hitting it? If I could only fix one thing, which would make the biggest difference?
+  ANSWER: What's actually the goal? What's stopping them from hitting it? If I could only fix one thing, which would make the biggest difference?
+  WHY: The transcript never lists three questions word for word. This choice fits its message best: ask what is actually stopping the business from growing, then decide what should be prioritized.
+  SOURCE LESSON: day-0-stop-building-random-stuff
+
+Q6. What order does the lesson say to always work in?
+      1) Vision, systems, strategy, implementation
+  [X] 2) Vision, strategy, systems, implementation
+      3) Strategy, vision, systems, implementation
+  ANSWER: Vision, strategy, systems, implementation
+  WHY: The lesson says to start with vision, then build a strategy, then think of a system, and only then begin implementing.
+  SOURCE LESSON: day-0-stop-building-random-stuff
+

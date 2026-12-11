@@ -1,0 +1,1 @@
+{ "name": "callqueue", "version": "1.0.0", "private": true, "description": "Puzzle #187 Call Queue", "scripts": { "start": "node server.js", "test": "node --test tests/core.test.js tests/server.test.js" }, "engines": { "node": ">=22.5" } }

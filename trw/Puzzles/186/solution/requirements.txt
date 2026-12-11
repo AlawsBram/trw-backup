@@ -1,0 +1,7 @@
+# Python 3.10+ (tested on 3.12.3). Everything runs locally; OCR models ship inside the rapidocr wheel.
+opencv-python==5.1.0.95        # vision + webcam + desktop window (HighGUI)
+numpy==2.5.5
+rapidocr-onnxruntime==1.4.4    # PP-OCRv4 det/rec + angle cls as ONNX, CPU
+onnxruntime==1.32.0
+pillow==13.0.0                 # only for generating the synthetic sample photos
+pypdf==7.3.1                   # tests only: read back the PDF text layer

@@ -1,0 +1,1 @@
+{ "name": "ratewall", "private": true, "scripts": { "start": "node server.js", "test": "node --test tests/limiter.test.js tests/server.test.js", "bench": "node tools/bench.js" }, "engines": { "node": ">=22.5" } }

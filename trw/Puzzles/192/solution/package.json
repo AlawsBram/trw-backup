@@ -1,0 +1,1 @@
+{ "name": "aurelia-villa", "private": true, "scripts": { "test": "node --test tests/estate.test.js" } }
