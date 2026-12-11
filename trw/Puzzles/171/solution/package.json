@@ -1,0 +1,12 @@
+{
+  "name": "affinity",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Behavioural recommendation engine: quality-weighted tracking, decaying interest profiles, personalised recommendations, AI profile summaries + cold start, anonymous->customer merge",
+  "main": "server.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "test": "node --no-warnings --test --test-concurrency=1 tests/engine.test.js tests/service.test.js tests/ai.test.js tests/e2e.test.js"
+  }
+}
