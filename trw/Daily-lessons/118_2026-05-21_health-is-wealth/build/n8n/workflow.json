@@ -1,0 +1,202 @@
+{
+  "name": "Health Is Wealth - Bedtime & Priority Guard",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "45 7 * * *"
+            }
+          ]
+        }
+      },
+      "id": "b853bb2f-bb89-42e0-b763-8b9ccb634025",
+      "name": "Morning Priority 07:45",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = [\n  \"☀️ Morning check-in\",\n  \"1. Drink a glass of water BEFORE any screen.\",\n  \"2. What is the ONE task that moves your life forward today? (client outreach / TitanStudy feature / study)\",\n  \"3. Do it first. Bots, Discord and P&L after.\",\n  \"4. Today: 2L water, one real meal, 20 min movement.\",\n  \"5. Who will you message today - a client, a lead, family or a friend?\"\n].join(\"\\n\");\nreturn [{ json: { text } }];"
+      },
+      "id": "170a6a03-bdef-47a7-9869-978747dff942",
+      "name": "Build Morning Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 22 * * *"
+            }
+          ]
+        }
+      },
+      "id": "2c2bbe5b-b5a3-45db-89d0-2ff274c032b3",
+      "name": "Bedtime Alarm 22:30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Rotating bedtime reminders so you don't go blind to one message\nconst msgs = [\n  \"🌙 22:30 - Screens off in 30 min. Lights out 23:00. Your bots run without you. Tomorrow's #1 priority: write it down now.\",\n  \"🌙 Bedtime alarm. Sleep is when your brain saves today into memory. Close n8n, close the dashboards, charge the phone outside the bedroom.\",\n  \"🌙 Wasted time can't be taken back, and neither can lost sleep. Finish the line you're on, then lights out at 23:00.\",\n  \"🌙 Not time management, priority management. Tomorrow's you needs a full battery more than tonight's you needs one more tweak.\"\n];\nconst day = Math.floor(Date.now() / 86400000);\nreturn [{ json: { text: msgs[day % msgs.length] } }];"
+      },
+      "id": "40975812-af14-4fd2-ae2c-6d2eb7075ec5",
+      "name": "Build Bedtime Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 18 * * 0"
+            }
+          ]
+        }
+      },
+      "id": "ec9aa998-c031-4f51-9bef-e159218b711e",
+      "name": "Weekly Review Sun 18:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = [\n  \"📋 Weekly health & priority review (score each 0-2)\",\n  \"1. Sleep: in bed within 30 min of the bedtime alarm, how many nights out of 7?\",\n  \"2. Priority: did I finish my #1 task before screens/bots on most days?\",\n  \"3. Fuel: water + real food most days, or energy drinks and junk?\",\n  \"4. Movement: at least 20 min on 4+ days?\",\n  \"5. Mind: did I spend time worrying about things I can't control?\",\n  \"6. Relationships: which client or person did I reach out to this week?\",\n  \"\",\n  \"Score under 8/12? Change ONE thing next week (usually: move bedtime 30 min earlier).\"\n].join(\"\\n\");\nreturn [{ json: { text } }];"
+      },
+      "id": "62e1878d-470f-4501-bcdd-c128d1a4d285",
+      "name": "Build Weekly Review",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "736293a0-4655-4ba5-8a1b-d01948226b9a",
+      "name": "Send to Me",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        760,
+        300
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_ME",
+          "name": "Telegram Health Bot"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Morning Priority 07:45": {
+      "main": [
+        [
+          {
+            "node": "Build Morning Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Morning Message": {
+      "main": [
+        [
+          {
+            "node": "Send to Me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bedtime Alarm 22:30": {
+      "main": [
+        [
+          {
+            "node": "Build Bedtime Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Bedtime Message": {
+      "main": [
+        [
+          {
+            "node": "Send to Me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weekly Review Sun 18:00": {
+      "main": [
+        [
+          {
+            "node": "Build Weekly Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Weekly Review": {
+      "main": [
+        [
+          {
+            "node": "Send to Me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/London"
+  },
+  "pinData": {},
+  "tags": []
+}

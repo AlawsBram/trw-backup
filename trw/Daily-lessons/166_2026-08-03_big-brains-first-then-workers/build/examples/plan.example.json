@@ -1,0 +1,59 @@
+{
+  "feature": "Per-market exposure cap + kill switch for the Polymarket bot",
+  "issues": [
+    {
+      "title": "Add max_exposure_usd and kill_switch_file to config",
+      "what": "Add two keys to config.yaml (max_exposure_usd: float, default 50; kill_switch_file: path, default ./STOP) and load/validate them in bot/config.py.",
+      "why": "The risk checks in later issues need a single configurable limit and a file path to watch, instead of hard-coded numbers.",
+      "expected_behavior": "Bot starts normally with the defaults. Starting with max_exposure_usd <= 0 or a non-number exits immediately with a clear error message.",
+      "files": ["config.yaml", "bot/config.py", "tests/test_config.py"],
+      "acceptance_criteria": [
+        "Config object exposes max_exposure_usd and kill_switch_file",
+        "Invalid max_exposure_usd raises ValueError with the key name in the message",
+        "Existing config keys and their behaviour are unchanged"
+      ],
+      "checks": ["pytest tests/test_config.py passes", "python -m bot --paper --once starts and exits cleanly"],
+      "depends_on": [],
+      "recommended_model": "haiku",
+      "model_reason": "Mechanical change in one config module with exact rules; no judgement needed."
+    },
+    {
+      "title": "Compute per-market exposure and fail closed in risk.py",
+      "what": "In bot/risk.py add current_exposure(market_id) = USD value of filled position + USD value of open unfilled orders (via py-clob-client get_orders / positions), and can_place(order) that returns False if exposure + order value > max_exposure_usd.",
+      "why": "The current code only counts filled positions, so several open orders can together exceed the intended limit.",
+      "expected_behavior": "can_place returns False when the new order would push exposure over the cap, and also returns False (fail closed) if the exposure lookup raises or times out.",
+      "files": ["bot/risk.py", "tests/test_risk.py"],
+      "acceptance_criteria": [
+        "With $0 position and 3 open orders of $20, a new $20 order is blocked at a $50 cap",
+        "A $10 order with $35 exposure is allowed at a $50 cap",
+        "If the API call raises an exception, can_place returns False and logs a warning",
+        "No changes to backtest.py behaviour"
+      ],
+      "checks": ["pytest tests/test_risk.py passes (API mocked)", "pytest tests/ passes overall"],
+      "depends_on": [1],
+      "recommended_model": "sonnet",
+      "model_reason": "Real logic with edge cases and tests, but fully specified and limited to one module."
+    },
+    {
+      "title": "Enforce exposure cap and kill switch before every order",
+      "what": "In bot/orders.py call risk.can_place(order) immediately before every client.post_order call, and skip all new orders while the kill_switch_file exists. Log every blocked order with market_id, order value and reason.",
+      "why": "The cap and kill switch only protect money if they sit on the live order path with no way around them.",
+      "expected_behavior": "No order reaches post_order without passing can_place. Creating the STOP file halts new orders within one loop; deleting it resumes trading. Cancels are still allowed while stopped.",
+      "files": ["bot/orders.py", "bot/main_loop.py", "tests/test_orders.py"],
+      "acceptance_criteria": [
+        "grep shows no post_order call that is not preceded by can_place",
+        "In paper mode, the second $40 order in the same market is blocked and logged",
+        "touch STOP stops new orders within one loop; rm STOP resumes",
+        "Order cancellation still works while the kill switch is on"
+      ],
+      "checks": [
+        "pytest tests/ passes",
+        "Run python -m bot --paper for 10 minutes and confirm blocked-order log lines appear",
+        "Manual kill-switch test in paper mode"
+      ],
+      "depends_on": [1, 2],
+      "recommended_model": "opus",
+      "model_reason": "Touches the live money path across several files; a subtle miss here loses real funds."
+    }
+  ]
+}

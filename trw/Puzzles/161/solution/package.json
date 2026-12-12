@@ -1,0 +1,12 @@
+{
+  "name": "api-response-visualizer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API Response Visualizer: request layer (validate + send GET via server proxy or browser fetch) -> response layer (status, timing, sizes, headers, lossless JSON parse) -> visualization layer (virtualized tree, formatted JSON with folding, raw); localStorage history",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test --test-concurrency=1 tests/request.test.js tests/response.test.js tests/viz.test.js tests/server.test.js"
+  },
+  "engines": { "node": ">=22" }
+}

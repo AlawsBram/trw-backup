@@ -1,0 +1,247 @@
+{
+  "name": "TitanStudy - Reliable Quiz Generator (Data Reliability lesson)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "titanstudy-quiz",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "7b1f2c10-0001-4a00-9000-000000000001",
+      "name": "Webhook: quiz request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "3e0c9a52-6f1d-4c8e-9b6a-1a2b3c4d5e6f"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Builds the Claude request. The JSON SCHEMA travels with the request\n// (output_config.format) - that is Defense 1: the API itself forces the shape.\nconst input = $input.first().json.body || $input.first().json;\nconst topic = String(input.topic || '').slice(0, 200);\nconst level = String(input.level || 'GCSE').slice(0, 50);\nconst count = Math.min(Math.max(parseInt(input.count, 10) || 5, 1), 15);\nconst sourceText = String(input.source_text || '').slice(0, 20000);\n\nif (!topic) throw new Error('topic is required');\n\nconst schema = {\n  \"type\": \"object\",\n  \"additionalProperties\": false,\n  \"required\": [\n    \"questions\"\n  ],\n  \"properties\": {\n    \"questions\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"additionalProperties\": false,\n        \"required\": [\n          \"question\",\n          \"options\",\n          \"answer_index\",\n          \"explanation\"\n        ],\n        \"properties\": {\n          \"question\": {\n            \"type\": \"string\"\n          },\n          \"options\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"type\": \"string\"\n            }\n          },\n          \"answer_index\": {\n            \"type\": \"integer\",\n            \"enum\": [\n              0,\n              1,\n              2,\n              3\n            ]\n          },\n          \"explanation\": {\n            \"type\": \"string\"\n          }\n        }\n      }\n    }\n  }\n};\n\nreturn [{ json: {\n  topic, level, count,\n  body: {\n    model: 'claude-opus-5-5',\n    max_tokens: 8000,\n    fallbacks: 'default',\n    output_config: { format: { type: 'json_schema', schema } },\n    system: 'You write multiple-choice quiz questions for TitanStudy, a tutoring site for teenagers. Each question has exactly 4 options and exactly one correct answer. answer_index is the 0-based position of the correct option. Explanations are one or two sentences a 15-year-old understands.',\n    messages: [{ role: 'user', content:\n      'Write ' + count + ' questions on \"' + topic + '\" at ' + level + ' level.' +\n      (sourceText ? '\\n\\nBase them only on this lesson text:\\n<lesson>\\n' + sourceText + '\\n</lesson>' : '') }]\n  }\n}}];"
+      },
+      "id": "7b1f2c10-0002-4a00-9000-000000000002",
+      "name": "Build Claude Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2026-10-21"
+            },
+            {
+              "name": "anthropic-beta",
+              "value": "server-side-fallback-2026-07-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "7b1f2c10-0003-4a00-9000-000000000003",
+      "name": "Claude API (structured output)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_ME",
+          "name": "Anthropic API key (x-api-key)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Defense 2: the string cleaner + validator. Runs even when Defense 1 is on,\n// because \"guaranteed\" output can still be cut off, refused, or the API can error.\n// cleaner.js - the \"string cleaner\" safety net from the Data Reliability lesson.\n//\n// Rule: treat EVERY string an AI model gives you as toxic until it passes here.\n//\n// 1. extractJson(raw)    -> strips ```json fences, chatty text before/after,\n//                           finds the first complete {...} or [...] and parses it.\n// 2. validateQuiz(data)  -> checks the parsed object really has the shape\n//                           TitanStudy's quiz table needs (parsing is not enough!).\n//\n// The SAME two functions are pasted into the n8n Code node \"Clean + Validate\"\n// (see n8n/make-workflow.js), so what you test here is what runs in production.\n// Run the tests with:  node test-cleaner.js\n\nfunction extractJson(raw) {\n  // Already an object? (e.g. n8n auto-parsed it) - nothing to clean.\n  if (raw !== null && typeof raw === 'object') return { ok: true, data: raw, steps: ['already-object'] };\n  if (typeof raw !== 'string' || raw.trim() === '') return { ok: false, error: 'empty or non-text model output' };\n\n  const steps = [];\n  let s = raw.replace(/^﻿/, '').trim(); // drop invisible BOM character\n\n  // Step A: if the model wrapped it in markdown fences, keep only what is inside.\n  const fence = s.match(/```(?:json|JSON)?\\s*([\\s\\S]*?)```/);\n  if (fence) { s = fence[1].trim(); steps.push('stripped-markdown-fence'); }\n\n  // Step B: find the first { or [ and walk forward to its matching closer,\n  // ignoring brackets that live inside \"strings\". This throws away\n  // \"Here's the JSON you asked for:\" and \"Hope this helps!\" around it.\n  const start = s.search(/[{[]/);\n  if (start === -1) return { ok: false, error: 'no { or [ found in model output', steps };\n  if (start > 0) steps.push('removed-text-before-json');\n\n  let depth = 0, inStr = false, esc = false, end = -1;\n  for (let i = start; i < s.length; i++) {\n    const c = s[i];\n    if (inStr) {\n      if (esc) esc = false;\n      else if (c === '\\\\') esc = true;\n      else if (c === '\"') inStr = false;\n      continue;\n    }\n    if (c === '\"') inStr = true;\n    else if (c === '{' || c === '[') depth++;\n    else if (c === '}' || c === ']') { depth--; if (depth === 0) { end = i; break; } }\n  }\n  if (end === -1) return { ok: false, error: 'JSON never closes (output cut off or broken quotes)', steps };\n  if (end < s.length - 1) steps.push('removed-text-after-json');\n  let candidate = s.slice(start, end + 1);\n\n  // Step C: parse. If it fails, try ONE safe repair (trailing commas), then give up loudly.\n  try {\n    return { ok: true, data: JSON.parse(candidate), steps };\n  } catch (e1) {\n    const repaired = candidate.replace(/,\\s*([}\\]])/g, '$1');\n    if (repaired !== candidate) {\n      try { steps.push('removed-trailing-commas'); return { ok: true, data: JSON.parse(repaired), steps }; } catch (e2) { /* fall through */ }\n    }\n    return { ok: false, error: 'JSON.parse failed: ' + e1.message, steps };\n  }\n}\n\nfunction validateQuiz(data) {\n  const errors = [];\n  if (!data || typeof data !== 'object' || Array.isArray(data)) return ['top level must be an object'];\n  if (!Array.isArray(data.questions) || data.questions.length === 0) return ['\"questions\" must be a non-empty array'];\n  data.questions.forEach((q, i) => {\n    const at = 'questions[' + i + ']';\n    if (!q || typeof q !== 'object') { errors.push(at + ' is not an object'); return; }\n    if (typeof q.question !== 'string' || q.question.trim().length < 5) errors.push(at + '.question missing or too short');\n    if (!Array.isArray(q.options) || q.options.length !== 4 || !q.options.every(o => typeof o === 'string' && o.trim() !== '')) errors.push(at + '.options must be exactly 4 non-empty strings');\n    if (!Number.isInteger(q.answer_index) || q.answer_index < 0 || q.answer_index > 3) errors.push(at + '.answer_index must be a whole number 0-3');\n    if (typeof q.explanation !== 'string' || q.explanation.trim() === '') errors.push(at + '.explanation missing');\n  });\n  return errors;\n}\n\n\n\nconst res = $input.first().json;\nconst ctx = $('Build Claude Request').first().json;\n\n// The HTTP node is set to \"continue on error\", so API failures arrive here as data.\nif (res.error) {\n  return [{ json: { ok: false, topic: ctx.topic, error: 'API call failed: ' + JSON.stringify(res.error).slice(0, 300) } }];\n}\nif (res.stop_reason === 'refusal') return [{ json: { ok: false, topic: ctx.topic, error: 'model refused' } }];\nif (res.stop_reason === 'max_tokens') return [{ json: { ok: false, topic: ctx.topic, error: 'output cut off (max_tokens) - ask for fewer questions' } }];\n\n// Claude returns a list of content blocks; the JSON lives in the text block.\nconst textBlock = (res.content || []).find(b => b.type === 'text');\nconst parsed = extractJson(textBlock ? textBlock.text : '');\nif (!parsed.ok) return [{ json: { ok: false, topic: ctx.topic, error: parsed.error, raw: textBlock ? textBlock.text.slice(0, 500) : null } }];\n\nconst errors = validateQuiz(parsed.data);\nif (errors.length) return [{ json: { ok: false, topic: ctx.topic, error: errors.join('; ') } }];\n\nreturn [{ json: { ok: true, topic: ctx.topic, level: ctx.level, cleaning_steps: parsed.steps, questions: parsed.data.questions } }];"
+      },
+      "id": "7b1f2c10-0004-4a00-9000-000000000004",
+      "name": "Clean + Validate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c0ffee00-0005-4a00-9000-000000000005",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7b1f2c10-0005-4a00-9000-000000000005",
+      "name": "Is the data safe?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "7b1f2c10-0006-4a00-9000-000000000006",
+      "name": "Respond: quiz OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: $json.error }) }}",
+        "options": {
+          "responseCode": 422
+        }
+      },
+      "id": "7b1f2c10-0007-4a00-9000-000000000007",
+      "name": "Respond: rejected (nothing saved)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Data Reliability\n**Defense 1** = JSON schema sent in `output_config.format` (Build Claude Request).\n**Defense 2** = Clean + Validate strips fences/chatter, isolates the brackets, checks the quiz shape.\nOnly `ok: true` data may reach your database. Put your database insert on the TRUE branch of \"Is the data safe?\" - never on the FALSE branch.",
+        "height": 200,
+        "width": 520
+      },
+      "id": "7b1f2c10-0008-4a00-9000-000000000008",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        20
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook: quiz request": {
+      "main": [
+        [
+          {
+            "node": "Build Claude Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Claude Request": {
+      "main": [
+        [
+          {
+            "node": "Claude API (structured output)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude API (structured output)": {
+      "main": [
+        [
+          {
+            "node": "Clean + Validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean + Validate": {
+      "main": [
+        [
+          {
+            "node": "Is the data safe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is the data safe?": {
+      "main": [
+        [
+          {
+            "node": "Respond: quiz OK",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: rejected (nothing saved)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

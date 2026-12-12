@@ -1,0 +1,2 @@
+# No pip packages needed - main.py uses only the Python 3.9+ standard library.
+# External tools it calls: git, and Claude Code CLI (`claude`) for the builder and auditor agents.

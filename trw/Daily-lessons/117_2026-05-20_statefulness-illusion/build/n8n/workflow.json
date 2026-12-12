@@ -1,0 +1,311 @@
+{
+  "name": "TitanStudy Tutor - Memory Vault (State Injection)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "titanstudy-tutor",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "aab88d94-f61d-46d3-b49c-e5fb314576ec",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "52aa535a-07df-48f8-8bd7-d881c6302877"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT state FROM student_memory WHERE user_id = $1 LIMIT 1;",
+        "options": {
+          "queryReplacement": "={{ $json.body.user_id }}"
+        }
+      },
+      "id": "46c5185c-8e1a-44a5-8b17-077cb3413a6b",
+      "name": "Load Student State",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        220,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_ME",
+          "name": "TitanStudy Supabase Postgres"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Read the incoming request\nconst body = $('Webhook').first().json.body || {};\nconst userId = String(body.user_id || '').trim();\nconst message = String(body.message || '').trim();\nconst channel = String(body.channel || 'web');\nif (!userId || !message) throw new Error('Request must include user_id and message');\n\n// 2. Read the stored state (empty object = brand new student)\nconst row = $('Load Student State').first().json || {};\nlet state = row.state || {};\nif (typeof state === 'string') { try { state = JSON.parse(state); } catch (e) { state = {}; } }\n\nconst list = (v) => Array.isArray(v) && v.length ? v.join(', ') : 'none recorded';\nconst val = (v) => (v === undefined || v === null || v === '') ? 'unknown' : v;\nconst isNew = Object.keys(state).length === 0;\n\n// 3. STATE INJECTION: a short memory card, not the whole history\nconst memory = isNew\n  ? 'STUDENT MEMORY: empty - this is a NEW student. Ask their name, year group, exam board and what they are studying.'\n  : [\n      'STUDENT MEMORY (loaded from our database - trust it, do not ask for things already listed here):',\n      '- Name: ' + val(state.name),\n      '- Year / exam board: ' + val(state.year_group) + ' / ' + val(state.exam_board),\n      '- Subjects: ' + list(state.subjects),\n      '- Goal: ' + val(state.goals),\n      '- Weak topics: ' + list(state.weak_topics),\n      '- Strong topics: ' + list(state.strong_topics),\n      '- Open items from earlier sessions: ' + list(state.open_items),\n      '- How they like things explained: ' + val((state.preferences || {}).explanation_style),\n      '- Mood last time: ' + val(state.mood),\n      '- Last session: ' + val(state.last_session_summary) + ' (last seen ' + val(state.last_seen) + ')'\n    ].join('\\n');\n\nconst system = [\n  \"You are TitanStudy's AI tutor: patient, encouraging, exam-focused. Teach, don't just give answers.\",\n  memory,\n  'Use this memory naturally: greet them by name, follow up on open items first, pitch explanations at their weak topics and in their preferred style.'\n].join('\\n\\n');\n\n// 4. Only the last 3 exchanges travel with the call (a small, FIXED window)\nconst messages = [];\nfor (const t of (state.recent_turns || []).slice(-3)) {\n  messages.push({ role: 'user', content: String(t.student) });\n  messages.push({ role: 'assistant', content: String(t.tutor) });\n}\nmessages.push({ role: 'user', content: message });\n\nreturn [{ json: { user_id: userId, channel, message, state, system, messages } }];"
+      },
+      "id": "2695ac0a-8018-4aa0-a66e-bcf1f1383186",
+      "name": "Build Injected Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 1000, system: $json.system, messages: $json.messages }) }}",
+        "options": {}
+      },
+      "id": "e8bbf8f1-e7a6-41c2-9f6b-d42ddb372516",
+      "name": "Tutor Reply (main model)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_ME",
+          "name": "Anthropic API (x-api-key)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const res = $json;\nconst reply = (res.content || []).filter(c => c.type === 'text').map(c => c.text).join('\\n').trim()\n  || 'Sorry, I had a problem answering - please try again.';\nconst ctx = $('Build Injected Prompt').first().json;\nreturn [{ json: { reply, user_id: ctx.user_id, channel: ctx.channel, message: ctx.message, state: ctx.state } }];"
+      },
+      "id": "a47d7216-fac5-4a6f-97d9-291a90919e7c",
+      "name": "Prepare Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ reply: $json.reply }) }}",
+        "options": {}
+      },
+      "id": "ef4e47f9-1212-4c2d-988d-edc4d708ad0a",
+      "name": "Respond to Student",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 1200, system: \"You are the memory clerk for TitanStudy, an online tutoring site. You do NOT talk to students.\\nYou receive (1) the student's CURRENT memory as JSON and (2) the newest exchange between the student and the AI tutor.\\nReturn the UPDATED memory as ONE JSON object and nothing else - no prose, no code fences.\\n\\nRules:\\n- Keep exactly these keys: name, year_group, exam_board, subjects, goals, weak_topics, strong_topics, open_items, preferences, mood, last_session_summary.\\n- Only record facts the student actually said or clearly showed. Never invent. If unknown, keep the old value (or null / []).\\n- Overwrite facts that changed (e.g. a weak topic they have now mastered moves from weak_topics to strong_topics).\\n- open_items = unresolved promises or problems (\\\"stuck on Q4\\\", \\\"wants a past paper on vectors\\\"). Remove items that got resolved in this exchange.\\n- mood = one short phrase about how they feel right now (e.g. \\\"confident\\\", \\\"frustrated with algebra\\\"), or null.\\n- last_session_summary = max 2 sentences about what was worked on and where they got to.\\n- Keep lists short: weak_topics and strong_topics max 15 items, open_items max 10. Drop the oldest/least important first.\\n- Never store passwords, payment details, home addresses or phone numbers.\", messages: [{ role: 'user', content: JSON.stringify({ current_memory: Object.fromEntries(Object.entries($('Prepare Reply').first().json.state || {}).filter(([k]) => !['recent_turns','last_seen','channels'].includes(k))), newest_exchange: { student: $('Prepare Reply').first().json.message, tutor: $('Prepare Reply').first().json.reply } }) }] }) }}",
+        "options": {}
+      },
+      "id": "858e056f-ca14-483b-a575-41f1e69ad812",
+      "name": "Extract Facts (cheap model)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_ME",
+          "name": "Anthropic API (x-api-key)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('Prepare Reply').first().json;\nconst old = ctx.state || {};\nconst raw = (($json.content || []).find(c => c.type === 'text') || {}).text || '';\n\n// Parse the cheap model's JSON safely; if it fails, keep the OLD state (never wipe memory)\nlet extracted = {};\ntry {\n  const s = raw.indexOf('{'), e = raw.lastIndexOf('}');\n  extracted = JSON.parse(raw.slice(s, e + 1));\n} catch (err) { extracted = {}; }\n\nconst KEYS = ['name','year_group','exam_board','subjects','goals','weak_topics','strong_topics','open_items','preferences','mood','last_session_summary'];\nconst cap = (a, n) => Array.isArray(a) ? a.slice(-n) : [];\nconst next = {};\nfor (const k of KEYS) next[k] = (extracted[k] !== undefined && extracted[k] !== null) ? extracted[k] : (old[k] ?? null);\nnext.subjects = cap(next.subjects, 10);\nnext.weak_topics = cap(next.weak_topics, 15);\nnext.strong_topics = cap(next.strong_topics, 15);\nnext.open_items = cap(next.open_items, 10);\n\n// Deterministic fields set by CODE, not by the AI\nnext.last_seen = new Date().toISOString();\nnext.channels = Array.from(new Set([...(old.channels || []), ctx.channel]));\nnext.recent_turns = [...(old.recent_turns || []), { student: ctx.message, tutor: ctx.reply }].slice(-3);\n\n// base64 so the JSON's commas can't break the SQL parameter list\nconst b64 = Buffer.from(JSON.stringify(next), 'utf8').toString('base64');\nreturn [{ json: { user_id: ctx.user_id, state_b64: b64, state: next } }];"
+      },
+      "id": "6e552c6c-2734-48c9-92cc-c3eaad178b91",
+      "name": "Merge & Cap State",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO student_memory (user_id, state, updated_at)\nVALUES ($1, convert_from(decode($2, 'base64'), 'UTF8')::jsonb, now())\nON CONFLICT (user_id) DO UPDATE SET state = EXCLUDED.state, updated_at = now();",
+        "options": {
+          "queryReplacement": "={{ $json.user_id }},{{ $json.state_b64 }}"
+        }
+      },
+      "id": "26e3594b-c4b3-4241-a43e-39515564a91c",
+      "name": "Save State to Vault",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1760,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_ME",
+          "name": "TitanStudy Supabase Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Statefulness Illusion - TitanStudy memory vault\nLLM = processor, Postgres = memory.\n1. Load the student's JSON card by **user_id** (not session)\n2. Inject it into the system prompt + only last 3 turns\n3. Reply to the student FIRST\n4. Cheap model extracts facts in the background\n5. Save the capped card back.\nSetup: run build/schema.sql, attach Postgres + Header Auth (name `x-api-key`) credentials.",
+        "height": 220,
+        "width": 520
+      },
+      "id": "426184cb-7bdc-49f2-882f-0c525cb4e7fe",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Load Student State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Student State": {
+      "main": [
+        [
+          {
+            "node": "Build Injected Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Injected Prompt": {
+      "main": [
+        [
+          {
+            "node": "Tutor Reply (main model)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tutor Reply (main model)": {
+      "main": [
+        [
+          {
+            "node": "Prepare Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Reply": {
+      "main": [
+        [
+          {
+            "node": "Respond to Student",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Student": {
+      "main": [
+        [
+          {
+            "node": "Extract Facts (cheap model)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Facts (cheap model)": {
+      "main": [
+        [
+          {
+            "node": "Merge & Cap State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge & Cap State": {
+      "main": [
+        [
+          {
+            "node": "Save State to Vault",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

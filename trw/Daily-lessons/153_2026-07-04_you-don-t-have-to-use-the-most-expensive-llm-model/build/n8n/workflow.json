@@ -1,0 +1,222 @@
+{
+  "name": "TitanStudy - Quiz generator (Strategist/Worker models)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s1",
+              "name": "topic",
+              "value": "Photosynthesis",
+              "type": "string"
+            },
+            {
+              "id": "s2",
+              "name": "level",
+              "value": "GCSE Biology",
+              "type": "string"
+            },
+            {
+              "id": "s3",
+              "name": "count",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "s4",
+              "name": "strategist_model",
+              "value": "anthropic/claude-sonnet-4.5",
+              "type": "string"
+            },
+            {
+              "id": "s5",
+              "name": "worker_model",
+              "value": "deepseek/deepseek-chat",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a2",
+      "name": "Quiz settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: $('Quiz settings').item.json.strategist_model,\n  temperature: 0.3,\n  response_format: { type: 'json_object' },\n  messages: [\n    { role: 'system', content: 'You are the lead examiner for TitanStudy, an online tutoring and quiz website. Your job is to PLAN, not to write the questions.' },\n    { role: 'user', content: 'Plan a ' + $('Quiz settings').item.json.count + '-question multiple-choice quiz on \"' + $('Quiz settings').item.json.topic + '\" for ' + $('Quiz settings').item.json.level + ' students. Each question must test a DIFFERENT learning point and the set must go from easy to hard. For each question give the learning point, the difficulty, one common student misconception to use as a wrong option, and the question style (definition, application, data, explain-why). Return ONLY JSON: {\"questions\":[{\"n\":1,\"learning_point\":\"...\",\"difficulty\":\"easy|medium|hard\",\"common_misconception\":\"...\",\"question_style\":\"...\"}]}' }\n  ]\n}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "a3",
+      "name": "Strategist - plan quiz",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_ME",
+          "name": "OpenRouter"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse the strategist's plan and emit one item per question spec\nconst raw = $input.first().json.choices[0].message.content;\nconst clean = raw.replace(/^```(json)?/i, '').replace(/```$/, '').trim();\nconst plan = JSON.parse(clean);\nconst usage = $input.first().json.usage || {};\nreturn plan.questions.map(q => ({ json: { ...q, strategist_tokens: usage.total_tokens || 0 } }));"
+      },
+      "id": "a4",
+      "name": "Split plan into tasks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: $('Quiz settings').item.json.worker_model,\n  temperature: 0.5,\n  response_format: { type: 'json_object' },\n  messages: [\n    { role: 'system', content: 'You write ONE multiple-choice question. Follow the spec exactly. Return ONLY JSON.' },\n    { role: 'user', content: 'Level: ' + $('Quiz settings').item.json.level + '\\nTopic: ' + $('Quiz settings').item.json.topic + '\\nLearning point: ' + $json.learning_point + '\\nDifficulty: ' + $json.difficulty + '\\nQuestion style: ' + $json.question_style + '\\nUse this misconception as one of the wrong options: ' + $json.common_misconception + '\\n\\nReturn ONLY JSON: {\"question\":\"...\",\"options\":[\"...\",\"...\",\"...\",\"...\"],\"answer\":\"<exact text of the correct option>\",\"explanation\":\"max 2 sentences\"}' }\n  ]\n}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "a5",
+      "name": "Worker - write one question",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_ME",
+          "name": "OpenRouter"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Combine worker outputs into one quiz + usage report\nconst specs = $('Split plan into tasks').all();\nconst results = $input.all();\nconst questions = [];\nconst failed = [];\nlet workerTokens = 0;\nresults.forEach((r, i) => {\n  const spec = specs[i] ? specs[i].json : {};\n  workerTokens += (r.json.usage && r.json.usage.total_tokens) || 0;\n  try {\n    const raw = r.json.choices[0].message.content;\n    const q = JSON.parse(raw.replace(/^```(json)?/i, '').replace(/```$/, '').trim());\n    questions.push({ n: spec.n, difficulty: spec.difficulty, learning_point: spec.learning_point, ...q });\n  } catch (e) {\n    failed.push(spec.n ?? i + 1);\n  }\n});\nconst s = $('Quiz settings').first().json;\nreturn [{ json: {\n  topic: s.topic,\n  level: s.level,\n  questions,\n  usage: {\n    strategist_model: s.strategist_model,\n    worker_model: s.worker_model,\n    strategist_tokens: specs.length ? specs[0].json.strategist_tokens : 0,\n    worker_tokens: workerTokens,\n    worker_calls: results.length,\n    failed_items: failed\n  }\n}}];"
+      },
+      "id": "a6",
+      "name": "Collect quiz",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Strategist / Worker split\nStrong model = ONE planning call.\nCheap model = one small call per question.\n\n1. Add Header Auth credential 'OpenRouter' (Authorization: Bearer KEY)\n2. Pick it in both HTTP nodes\n3. Edit 'Quiz settings' (check model slugs on openrouter.ai/models)\n4. Execute",
+        "height": 260,
+        "width": 420
+      },
+      "id": "a7",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        -320
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Quiz settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quiz settings": {
+      "main": [
+        [
+          {
+            "node": "Strategist - plan quiz",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Strategist - plan quiz": {
+      "main": [
+        [
+          {
+            "node": "Split plan into tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split plan into tasks": {
+      "main": [
+        [
+          {
+            "node": "Worker - write one question",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Worker - write one question": {
+      "main": [
+        [
+          {
+            "node": "Collect quiz",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

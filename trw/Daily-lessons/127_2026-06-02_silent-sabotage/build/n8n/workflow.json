@@ -1,0 +1,218 @@
+{
+  "name": "Client Usage Alarm (Silent Sabotage detector)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "a1",
+      "name": "Every day 09:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Edit this list: one entry per client workflow you want to watch.\n// workflowId = the ID in the workflow URL (/workflow/<ID>)\n// minRunsPerWeek = below this number, you get an alert.\nreturn [\n  { json: { client: 'Example Dental Clinic', workflowName: 'Dottie - front desk drafts', workflowId: 'REPLACE_WITH_WORKFLOW_ID', minRunsPerWeek: 50 } },\n  { json: { client: 'Example Plumbing Co', workflowName: 'Lead qualifier', workflowId: 'REPLACE_WITH_WORKFLOW_ID_2', minRunsPerWeek: 20 } },\n];"
+      },
+      "id": "a2",
+      "name": "Watch list",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://flow.titanstudy.com/api/v1/executions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "workflowId",
+              "value": "={{ $json.workflowId }}"
+            },
+            {
+              "name": "limit",
+              "value": "250"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a3",
+      "name": "Get executions (n8n API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Runs once per item: pairs the API response with the matching watch-list entry.\nconst watch = $('Watch list').item.json;\nconst executions = $json.data || [];\nconst weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;\nconst runs = executions.filter(e => new Date(e.startedAt).getTime() >= weekAgo).length;\nreturn {\n  json: {\n    ...watch,\n    runsLast7Days: runs,\n    underUsed: runs < watch.minRunsPerWeek,\n    checkedAt: new Date().toISOString(),\n  },\n};"
+      },
+      "id": "a4",
+      "name": "Count runs last 7 days",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.underUsed }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a5",
+      "name": "Under-used?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json);\nconst lines = rows.map(r => `- ${r.client} / ${r.workflowName}: ${r.runsLast7Days} runs in 7 days (expected at least ${r.minRunsPerWeek})`);\nreturn [{ json: {\n  subject: `UNDER-USED: ${rows.length} client workflow(s) - possible silent sabotage`,\n  body: `These client workflows ran less than expected this week:\\n\\n${lines.join('\\n')}\\n\\nNo errors needed for this to happen. Before opening the logs, call the client's champion user and ask: \\\"What's annoying about it? Show me the exact case.\\\"`,\n} }];"
+      },
+      "id": "a6",
+      "name": "Build alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "alerts@titanstudy.com",
+        "toEmail": "you@titanstudy.com",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.body }}",
+        "options": {}
+      },
+      "id": "a7",
+      "name": "Email alert",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1320,
+        -100
+      ]
+    }
+  ],
+  "connections": {
+    "Every day 09:00": {
+      "main": [
+        [
+          {
+            "node": "Watch list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Watch list": {
+      "main": [
+        [
+          {
+            "node": "Get executions (n8n API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get executions (n8n API)": {
+      "main": [
+        [
+          {
+            "node": "Count runs last 7 days",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count runs last 7 days": {
+      "main": [
+        [
+          {
+            "node": "Under-used?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Under-used?": {
+      "main": [
+        [
+          {
+            "node": "Build alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Build alert": {
+      "main": [
+        [
+          {
+            "node": "Email alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

@@ -1,0 +1,198 @@
+{
+  "name": "TitanStudy - Human Escape Hatch (escalation + handoff brief)",
+  "nodes": [
+    {
+      "id": "wh",
+      "name": "Webhook: Support Message",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "titan-support-escalation",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "titan/support-escalation",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "chk",
+      "name": "Check escalation triggers",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// n8n Code node: \"Check escalation triggers\"  (mode: Run Once for All Items)\n// Input (webhook body): { session_id, user_name, user_email, message, history:[{role:'user'|'ai', text}], tool_calls:[{tool, ok, error}] }\nconst body = $input.first().json.body || $input.first().json;\nconst msg = String(body.message || '');\nconst lower = msg.toLowerCase();\nconst history = Array.isArray(body.history) ? body.history : [];\nconst tools = Array.isArray(body.tool_calls) ? body.tool_calls : [];\nconst reasons = [];\nlet priority = 'normal';\n\n// 1) HIGH-STAKES KEYWORDS - the AI is not allowed to answer these at all\nconst highStakes = [\n  'cancel my account', 'cancel my subscription', 'delete my account', 'refund',\n  'chargeback', 'lawyer', 'solicitor', 'sue ', 'legal action', 'fraud', 'scam',\n  'stolen card', 'data breach', 'gdpr',\n  // TitanStudy has under-18 students -> safeguarding always goes to a human\n  'bullied', 'bullying', 'hurt myself', 'kill myself', 'unsafe', 'abuse'\n];\nconst hitHigh = highStakes.filter(k => lower.includes(k));\nif (hitHigh.length) { reasons.push('high_stakes_keyword: ' + hitHigh.join(', ')); priority = 'urgent'; }\n\n// 2) SENTIMENT - all caps shouting, profanity, !!!/???\nconst letters = msg.replace(/[^A-Za-z]/g, '');\nconst upper = msg.replace(/[^A-Z]/g, '');\nif (letters.length >= 8 && upper.length / letters.length > 0.7) reasons.push('sentiment: ALL CAPS');\nconst profanity = ['fuck', 'shit', 'wtf', 'bullshit', 'damn', 'crap', 'useless bot', 'stupid bot'];\nconst hitProf = profanity.filter(k => lower.includes(k));\nif (hitProf.length) reasons.push('sentiment: angry words (' + hitProf.join(', ') + ')');\nif (/[!?]{3,}/.test(msg)) reasons.push('sentiment: !!!/??? punctuation');\n\n// 3) EXPLICIT ASK FOR A HUMAN\nif (/\\b(human|real person|someone real|agent|staff|manager|tutor please|speak to (a|someone)|talk to (a|someone))\\b/i.test(msg))\n  reasons.push('explicit: user asked for a human');\n\n// 4) LOOP DETECTION - same tool failed twice in a row\nconst last2 = tools.slice(-2);\nif (last2.length === 2 && last2[0].tool === last2[1].tool && !last2[0].ok && !last2[1].ok)\n  reasons.push('loop: ' + last2[0].tool + ' failed twice in a row');\n\n// 5) APOLOGY LOOP - the AI said sorry in each of its last 2 replies\nconst aiReplies = history.filter(h => h.role === 'ai').slice(-2);\nif (aiReplies.length === 2 && aiReplies.every(r => /sorry|apologi[sz]e|unable to/i.test(r.text || '')))\n  reasons.push('loop: AI apologised twice in a row');\n\nif (reasons.length && priority !== 'urgent') priority = 'high';\n\nreturn [{ json: { ...body, escalate: reasons.length > 0, reasons, priority } }];\n"
+      }
+    },
+    {
+      "id": "if",
+      "name": "Escalate?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.escalate }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "brief",
+      "name": "Build handoff brief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        -120
+      ],
+      "parameters": {
+        "jsCode": "// n8n Code node: \"Build handoff brief\" - packages context so the human never asks \"how can I help?\"\nconst d = $input.first().json;\nconst history = Array.isArray(d.history) ? d.history : [];\nconst tools = Array.isArray(d.tool_calls) ? d.tool_calls : [];\nconst userMsgs = history.filter(h => h.role === 'user').map(h => String(h.text || '')).filter(t => t.trim().length > 3); // skip 'ok', 'yes'\nif (d.message) userMsgs.push(d.message);\n\nconst intent = d.ai_intent_summary || userMsgs.slice(-3).join(' / ') || '(no user text)';\nconst frustration = d.reasons.filter(r => r.startsWith('sentiment') || r.startsWith('explicit') || r.startsWith('loop'));\nconst toolsTried = tools.length\n  ? tools.map(t => `- ${t.tool}: ${t.ok ? 'OK' : 'FAILED - ' + (t.error || 'no error text')}`).join('\\n')\n  : '- (no tools were called)';\nconst transcript = history.slice(-6).map(h => `${h.role === 'ai' ? 'AI' : 'User'}: ${h.text}`).join('\\n');\nconst name = (d.user_name || '').split(' ')[0] || 'there';\n\nconst brief =\n`\ud83d\udea8 HANDOFF (${d.priority.toUpperCase()}) - TitanStudy support\nSession: ${d.session_id || '?'} | User: ${d.user_name || '?'} <${d.user_email || '?'}>\n\nWHAT THEY WANT: ${intent}\nWHY ESCALATED: ${d.reasons.join('; ')}\nFRUSTRATION SIGNS: ${frustration.length ? frustration.join('; ') : 'none detected'}\n\nTOOLS THE AI TRIED:\n${toolsTried}\n\nLAST MESSAGES:\n${transcript || '(none)'}\nUser (now): ${d.message || ''}\n\nSUGGESTED FIRST LINE: \"Hi ${name}, I'm a real person from TitanStudy. I can see you're trying to: ${intent.slice(0, 120)}. I'm on it now.\"`;\n\nconst reply_to_user = d.priority === 'urgent'\n  ? `Thanks ${name} - this needs a real person, so I've passed it to the TitanStudy team with everything you've told me. You won't need to repeat yourself. Someone will reply here shortly.`\n  : `I'm handing you to a real person on the TitanStudy team now. I've sent them the full details so you won't have to explain again.`;\n\nreturn [{ json: { escalate: true, ai_must_stop: true, priority: d.priority, reasons: d.reasons, reply_to_user, brief, session_id: d.session_id } }];\n"
+      }
+    },
+    {
+      "id": "tg",
+      "name": "Telegram: ping support",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        -120
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "chatId": "REPLACE_WITH_YOUR_CHAT_ID",
+        "text": "={{ $json.brief }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      }
+    },
+    {
+      "id": "r1",
+      "name": "Respond: hand to human",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        -120
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ escalate: true, ai_must_stop: true, priority: $('Build handoff brief').item.json.priority, reasons: $('Build handoff brief').item.json.reasons, reply_to_user: $('Build handoff brief').item.json.reply_to_user }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "r2",
+      "name": "Respond: AI may continue",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        120
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ escalate: false, ai_must_stop: false }) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Webhook: Support Message": {
+      "main": [
+        [
+          {
+            "node": "Check escalation triggers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check escalation triggers": {
+      "main": [
+        [
+          {
+            "node": "Escalate?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escalate?": {
+      "main": [
+        [
+          {
+            "node": "Build handoff brief",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: AI may continue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build handoff brief": {
+      "main": [
+        [
+          {
+            "node": "Telegram: ping support",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram: ping support": {
+      "main": [
+        [
+          {
+            "node": "Respond: hand to human",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}

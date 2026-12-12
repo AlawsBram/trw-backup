@@ -1,0 +1,75 @@
+{
+  "name": "Debug Packet on Error",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b1f0c0de-0001-4a00-9000-000000000001",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Builds a ready-to-paste debug packet from the Error Trigger data.\nconst e = $json.execution || {};\nconst w = $json.workflow || {};\nconst err = e.error || {};\nconst trigger = $json.trigger || {};\n\nconst message = err.message || (trigger.error && trigger.error.message) || 'Unknown error';\nconst description = err.description || '';\nconst stack = err.stack || (trigger.error && trigger.error.stack) || '(no stack trace provided)';\nconst failedNode = e.lastNodeExecuted || (err.node && err.node.name) || '(unknown node)';\n\nconst packet = [\n  'You are a senior engineer debugging with me. Don\\'t guess. Investigate.',\n  '',\n  'WHERE IT RUNS: self-hosted n8n at flow.titanstudy.com',\n  `WORKFLOW: ${w.name || '(unnamed)'} (id ${w.id || '?'})`,\n  `FAILED NODE: ${failedNode}`,\n  `RUN MODE: ${e.mode || '?'}`,\n  `EXECUTION LINK: ${e.url || '(not saved - enable \"Save failed executions\")'}`,\n  'WHAT IT SHOULD DO: <fill in one sentence>',\n  '',\n  'FULL ERROR:',\n  message,\n  description,\n  '',\n  'STACK TRACE:',\n  stack,\n  '',\n  'FAILING NODE CODE/SETTINGS + NODE BEFORE IT: <open the execution link, select the nodes, Ctrl+C, paste here>',\n  'INPUT DATA IT RECEIVED: <copy one item from the node\\'s Input panel in JSON view>',\n  '',\n  'Tasks: 1) exact line/field/setting that caused this, 2) why in plain words, 3) corrected code/settings ready to paste, 4) how to test the fix, 5) if unsure how this n8n node behaves, tell me which docs.n8n.io page to paste you.'\n].join('\\n');\n\nreturn [{ json: {\n  subject: `[n8n FAIL] ${w.name || 'workflow'} -> ${failedNode}`,\n  packet,\n} }];\n"
+      },
+      "id": "b1f0c0de-0002-4a00-9000-000000000002",
+      "name": "Build Debug Packet",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "you@titanstudy.com",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.packet }}",
+        "options": {}
+      },
+      "id": "b1f0c0de-0003-4a00-9000-000000000003",
+      "name": "Email Packet To Me",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        480,
+        0
+      ],
+      "notes": "Connect your Gmail credential and change sendTo to your own address."
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Build Debug Packet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Debug Packet": {
+      "main": [
+        [
+          {
+            "node": "Email Packet To Me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

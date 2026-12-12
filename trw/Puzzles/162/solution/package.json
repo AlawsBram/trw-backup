@@ -1,0 +1,13 @@
+{
+  "name": "ai-agent-skill-generator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Agent Skill Generator: structured brief (agent, project, role, focus areas, output style) -> OpenAI strict JSON-schema skill model -> review + one repair round -> rendered skill file (Markdown / SKILL.md / text / JSON) in an editor; localStorage history",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test --test-concurrency=1 tests/skill.test.js tests/openai.test.js tests/server.test.js",
+    "fake-openai": "node tools/fake-openai.js"
+  },
+  "engines": { "node": ">=22" }
+}

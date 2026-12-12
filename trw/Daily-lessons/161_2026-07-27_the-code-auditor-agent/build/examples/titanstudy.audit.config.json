@@ -1,0 +1,25 @@
+{
+  "repo": "~/titanstudy",
+  "base_ref": "HEAD",
+  "task": "Add a quiz results page at /quiz/[id]/results that shows the student's score, each question with their answer vs the correct answer, and a 'Retry wrong questions' button.",
+  "done_means": [
+    "Page /quiz/[id]/results shows score as 'X / Y' and a percentage rounded to whole number",
+    "Each question shows the student's answer and the correct answer; wrong ones are marked red, right ones green",
+    "'Retry wrong questions' starts a new quiz containing ONLY the questions answered wrong; button hidden if score is 100%",
+    "A logged-out visitor opening the URL is redirected to /login (no other student's results are visible)",
+    "Loading state shows a skeleton, not a blank page; an unknown quiz id shows a friendly 404",
+    "Layout works at 375px (phone) and 1280px (laptop) widths",
+    "Tests, lint, type check and build all pass",
+    "No secrets in code and no files changed outside the allowed paths"
+  ],
+  "checks": [
+    {"name": "tests", "cmd": "npm test --silent"},
+    {"name": "lint", "cmd": "npm run lint"},
+    {"name": "typecheck", "cmd": "npx tsc --noEmit"},
+    {"name": "build", "cmd": "npm run build", "timeout": 1200}
+  ],
+  "allowed_paths": ["app/quiz/*", "components/quiz/*", "lib/quiz*", "tests/*", "__tests__/*"],
+  "max_attempts": 3,
+  "notify_webhook": "https://flow.titanstudy.com/webhook/code-audit-failed",
+  "report_dir": "~/titanstudy"
+}

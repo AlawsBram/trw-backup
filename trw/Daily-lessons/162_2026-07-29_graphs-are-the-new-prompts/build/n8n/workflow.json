@@ -1,0 +1,402 @@
+{
+  "name": "TitanStudy - Inquiry Graph (Graphs Are The New Prompts)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "titan-inquiry",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b1620000-0000-4000-8000-000000000001",
+      "name": "Inquiry In (Webhook)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// NODE 1 - CLASSIFY. In: {name, email, message} from the website form.\n// Out: intent + sensitive flag + valid flag. Rule-based so it runs with NO API key.\n// Later you can swap this node for an AI node - the graph around it stays the same.\nconst RULES = [\n  { intent: 'safeguarding',    sensitive: true,  words: ['unsafe', 'abuse', 'bullied', 'self-harm', 'harm myself', 'scared', 'threat'] },\n  { intent: 'complaint_refund', sensitive: true,  words: ['refund', 'complaint', 'cancel', 'charged twice', 'money back', 'unhappy', 'scam'] },\n  { intent: 'pricing',         sensitive: false, words: ['price', 'cost', 'how much', 'discount', 'plan', 'subscription'] },\n  { intent: 'booking',         sensitive: false, words: ['book', 'session', 'tutor', 'lesson', 'schedule', 'available', 'trial'] },\n  { intent: 'homework_help',   sensitive: false, words: ['homework', 'quiz', 'exam', 'question', 'stuck', 'explain', 'revision'] },\n];\nconst out = [];\nfor (const item of $input.all()) {\n  const b = item.json.body || item.json;\n  const name = String(b.name || '').trim();\n  const email = String(b.email || '').trim().toLowerCase();\n  const message = String(b.message || '').trim();\n  const valid = /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email) && message.length >= 5;\n  const text = message.toLowerCase();\n  let intent = 'other', sensitive = false;\n  for (const r of RULES) {\n    if (r.words.some(w => text.includes(w))) { intent = r.intent; sensitive = r.sensitive; break; }\n  }\n  out.push({ json: { name: name || 'there', email, message, valid,\n    intent, sensitive, error: valid ? null : 'Need a real email and a message of at least 5 characters.' } });\n}\nreturn out;\n"
+      },
+      "id": "b1620000-0000-4000-8000-000000000002",
+      "name": "1 Classify Intent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "1a1c0a1c-ae24-58a5-b998-60425ea5eaf0",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b1620000-0000-4000-8000-000000000003",
+      "name": "Valid input?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: false, error: $json.error } }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "b1620000-0000-4000-8000-000000000004",
+      "name": "Reject: bad input",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// NODE 2 - CHECK CRM (mock). In: email. Out: existing (true/false) + student record.\n// Swap this for a Google Sheets \"Get Row(s)\" node (filter: email) or your TitanStudy DB.\nconst CRM = {\n  'sam.parent@example.com': { student: 'Sam', subject: 'GCSE Maths', plan: 'Weekly', tutor: 'Ms Patel' },\n  'lena@example.com':       { student: 'Lena', subject: 'A-level Chemistry', plan: 'Exam pack', tutor: 'Mr Osei' },\n};\nreturn $input.all().map(item => {\n  const rec = CRM[item.json.email] || null;\n  return { json: { ...item.json, existing: !!rec, record: rec } };\n});\n"
+      },
+      "id": "b1620000-0000-4000-8000-000000000005",
+      "name": "2 Check CRM (mock)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "9b003c6b-cd1d-5aa6-9396-c89917cbad63",
+              "leftValue": "={{ $json.existing }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b1620000-0000-4000-8000-000000000006",
+      "name": "3 Existing customer?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        880,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// NODE 4a - DRAFT REPLY for an EXISTING customer. Uses what the CRM knows.\nconst LINES = {\n  booking: \"I can book your next {subject} session with {tutor}. Reply with two times that suit you and we'll confirm.\",\n  pricing: \"You're on the {plan} plan. Your account page on titanstudy.com shows your next payment and plan options.\",\n  homework_help: \"Send over the exact question and {tutor} will look at it before your next {subject} session. You can also try the matching quiz on titanstudy.com.\",\n  complaint_refund: \"Thanks for telling us. A member of the team will look at your account personally and reply within 24 hours.\",\n  safeguarding: \"Thank you for telling us. A member of our team will contact you personally today.\",\n  other: \"Thanks for your message. We'll get back to you within one working day.\",\n};\nreturn $input.all().map(item => {\n  const j = item.json, r = j.record || {};\n  const line = (LINES[j.intent] || LINES.other)\n    .replace(/\\{subject\\}/g, r.subject || 'your').replace(/\\{tutor\\}/g, r.tutor || 'your tutor').replace(/\\{plan\\}/g, r.plan || 'current');\n  return { json: { ...j, draft: `Hi ${j.name},\\n\\n${line}\\n\\nTitanStudy team` } };\n});\n"
+      },
+      "id": "b1620000-0000-4000-8000-000000000007",
+      "name": "4a Draft - existing customer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// NODE 4b - DRAFT REPLY for a NEW lead. Goal: get them to a free trial / first quiz.\nconst LINES = {\n  booking: \"We'd love to help. Book a free 20-minute trial session here: https://titanstudy.com/trial\",\n  pricing: \"All our plans are listed at https://titanstudy.com/pricing. The free trial lets you try a tutor before you pay anything.\",\n  homework_help: \"Try a free practice quiz on that topic at https://titanstudy.com/quizzes, and if you'd like a tutor to explain it, book a free trial at https://titanstudy.com/trial\",\n  complaint_refund: \"Thanks for getting in touch. A member of the team will reply to you personally within 24 hours.\",\n  safeguarding: \"Thank you for telling us. A member of our team will contact you personally today.\",\n  other: \"Thanks for your message. We'll get back to you within one working day. Meanwhile you can try a free quiz at https://titanstudy.com/quizzes\",\n};\nreturn $input.all().map(item => {\n  const j = item.json;\n  return { json: { ...j, draft: `Hi ${j.name},\\n\\n${LINES[j.intent] || LINES.other}\\n\\nTitanStudy team` } };\n});\n"
+      },
+      "id": "b1620000-0000-4000-8000-000000000008",
+      "name": "4b Draft - new lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// NODE 5 - VERIFY. Checks the draft BEFORE anyone sees it. Any failed check = human looks at it.\nconst BANNED = ['guarantee', 'guaranteed', '100%', 'refund approved', 'free forever'];\nreturn $input.all().map(item => {\n  const j = item.json, d = String(j.draft || '');\n  const problems = [];\n  if (d.length < 40) problems.push('draft too short');\n  if (d.length > 900) problems.push('draft too long');\n  if (!d.startsWith('Hi ')) problems.push('no greeting');\n  if (/\\{[a-z_]+\\}/.test(d)) problems.push('unfilled placeholder');\n  for (const w of BANNED) if (d.toLowerCase().includes(w)) problems.push(`promise we cannot keep: \"${w}\"`);\n  const needsHuman = j.sensitive === true || problems.length > 0;\n  return { json: { ...j, verify_ok: problems.length === 0, problems, needs_human: needsHuman } };\n});\n"
+      },
+      "id": "b1620000-0000-4000-8000-000000000009",
+      "name": "5 Verify Draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "9fb7952c-0a7c-5679-82ca-51d20d653d0d",
+              "leftValue": "={{ $json.needs_human }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b1620000-0000-4000-8000-000000000010",
+      "name": "6 Needs a human?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// NODE 7a - HUMAN APPROVAL. Packs everything a human needs to decide in 10 seconds.\n// Connect a Telegram / Gmail / Slack node AFTER this to actually ping you.\nreturn $input.all().map(item => {\n  const j = item.json;\n  const reason = j.sensitive ? `sensitive topic (${j.intent})` : `failed checks: ${j.problems.join(', ')}`;\n  return { json: { ...j, status: 'waiting_for_approval', reason,\n    approval_text: `NEEDS YOU: ${j.email} (${j.existing ? 'existing customer' : 'new lead'})\\nWhy: ${reason}\\nThey said: ${j.message}\\n\\nProposed reply:\\n${j.draft}` } };\n});\n"
+      },
+      "id": "b1620000-0000-4000-8000-000000000011",
+      "name": "7a Queue for Human Approval",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, status: $json.status, reason: $json.reason, approval_text: $json.approval_text } }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "b1620000-0000-4000-8000-000000000012",
+      "name": "Respond: held for review",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1980,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, status: 'auto_reply', intent: $json.intent, existing: $json.existing, reply: $json.draft } }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "b1620000-0000-4000-8000-000000000013",
+      "name": "7b Respond: send reply",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Graphs Are The New Prompts\nEach node does ONE job. Every IF is a decision point you drew on paper first.\n\nMessage in -> 1 Classify -> valid? -> 2 CRM -> 3 existing? -> 4 Draft -> 5 Verify -> 6 human? -> 7 send / hold\n\nSwap later without redrawing: node 1 for an AI classifier, node 2 for Google Sheets Get Row(s), node 7a + a Telegram/Gmail node to ping you.",
+        "height": 260,
+        "width": 520
+      },
+      "id": "b1620000-0000-4000-8000-000000000014",
+      "name": "Sticky: the graph",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -60
+      ]
+    }
+  ],
+  "connections": {
+    "Inquiry In (Webhook)": {
+      "main": [
+        [
+          {
+            "node": "1 Classify Intent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1 Classify Intent": {
+      "main": [
+        [
+          {
+            "node": "Valid input?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid input?": {
+      "main": [
+        [
+          {
+            "node": "2 Check CRM (mock)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject: bad input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2 Check CRM (mock)": {
+      "main": [
+        [
+          {
+            "node": "3 Existing customer?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3 Existing customer?": {
+      "main": [
+        [
+          {
+            "node": "4a Draft - existing customer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "4b Draft - new lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4a Draft - existing customer": {
+      "main": [
+        [
+          {
+            "node": "5 Verify Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4b Draft - new lead": {
+      "main": [
+        [
+          {
+            "node": "5 Verify Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5 Verify Draft": {
+      "main": [
+        [
+          {
+            "node": "6 Needs a human?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6 Needs a human?": {
+      "main": [
+        [
+          {
+            "node": "7a Queue for Human Approval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "7b Respond: send reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "7a Queue for Human Approval": {
+      "main": [
+        [
+          {
+            "node": "Respond: held for review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

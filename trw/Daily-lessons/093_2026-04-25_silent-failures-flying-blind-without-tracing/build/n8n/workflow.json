@@ -1,0 +1,409 @@
+{
+  "name": "TitanStudy AI tutor - traced (no silent failures)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tutor-traced",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Tutor chat (webhook)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "5b7c2f1e-93a4-4d1b-9b1e-tutortraced01"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Starts the \"receipt\" for this one conversation turn.\nconst body = $json.body ?? $json;\nconst now = Date.now();\nreturn [{ json: {\n  trace_id: `tr_${now}_${Math.random().toString(36).slice(2, 8)}`,\n  session_id: String(body.session_id || 'unknown'),\n  student_message: String(body.student_message || ''),\n  topic: String(body.topic || ''),\n  started_at: new Date(now).toISOString(),\n  t0: now,\n  tool_t0: Date.now()\n}}];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Start trace",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://titanstudy.com/api/lessons/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "topic",
+              "value": "={{ $json.topic }}"
+            },
+            {
+              "name": "q",
+              "value": "={{ $json.student_message }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 5000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Tool: search lesson notes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Writes down EXACTLY what the tool was asked and what it sent back, plus timing.\nconst start = $('Start trace').first().json;\nconst r = $input.first().json;\nconst latency = Date.now() - start.tool_t0;\nconst body = r.body ?? r;\nconst errored = !!r.error;\nconst status = r.statusCode ?? (errored ? 'error' : 200);\n// ADAPT THIS to your API's shape. Expected: { results: [ { title, content }, ... ] }\nconst results = Array.isArray(body?.results) ? body.results : [];\nconst context = results\n  .map(x => `### ${x.title ?? 'Lesson'}\\n${x.content ?? ''}`)\n  .join('\\n\\n')\n  .slice(0, 6000);\nconst flags = [];\nif (errored) flags.push('tool_error');\nif (!errored && status !== 200) flags.push(`tool_http_${status}`);\nif (results.length === 0) flags.push('tool_empty');\nif (latency > 3000) flags.push('tool_slow');\nreturn [{ json: {\n  ...start,\n  tool: {\n    name: 'lesson_search',\n    request: { topic: start.topic, q: start.student_message },\n    status,\n    latency_ms: latency,\n    result_count: results.length,\n    raw_response: JSON.stringify(body ?? null).slice(0, 4000),\n    error: errored ? String(r.error?.message ?? r.error) : null\n  },\n  context,\n  flags\n}}];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Record tool step",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c0ffee00-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.tool.result_count }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Lesson content found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Builds the exact request for the model. We save this whole thing in the trace.\nconst t = $json;\nconst system = [\n  'You are the TitanStudy AI tutor. Explain step by step for a secondary-school student.',\n  'Use ONLY the lesson material below. If it does not answer the question, say so and suggest asking a TitanStudy teacher.',\n  'Never recommend other tutoring or homework-answer websites.',\n  '',\n  'LESSON MATERIAL:',\n  t.context\n].join('\\n');\nconst request = {\n  model: 'claude-haiku-5-5',\n  max_tokens: 800,\n  system,\n  messages: [{ role: 'user', content: t.student_message }]\n};\nreturn [{ json: { ...t, llm_request: request, llm_t0: Date.now() } }];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "Build prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.llm_request) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "Call AI model",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        200
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Writes down what the model returned, how long it took and how many tokens it used.\nconst t = $('Build prompt').first().json;\nconst r = $input.first().json;\nconst body = r.body ?? r;\nconst latency = Date.now() - t.llm_t0;\nconst answer = (body?.content || [])\n  .filter(c => c.type === 'text')\n  .map(c => c.text)\n  .join('\\n');\nconst flags = [...t.flags];\nconst status = r.statusCode ?? (r.error ? 'error' : 200);\nif (r.error || status !== 200) flags.push('llm_error');\nif (!answer) flags.push('llm_empty');\nif (body?.stop_reason === 'max_tokens') flags.push('answer_cut_off');\n// Edit this list to the sites you never want the tutor to send students to.\nconst banned = [/chegg/i, /course\\s?hero/i, /brainly/i, /another (tutoring )?(site|website)/i];\nif (banned.some(b => b.test(answer))) flags.push('mentions_competitor');\nreturn [{ json: {\n  ...t,\n  answer: answer || \"Sorry, I couldn't answer that just now. Please try again in a minute.\",\n  llm: {\n    model: body?.model ?? t.llm_request.model,\n    status,\n    latency_ms: latency,\n    input_tokens: body?.usage?.input_tokens ?? null,\n    output_tokens: body?.usage?.output_tokens ?? null,\n    stop_reason: body?.stop_reason ?? null,\n    raw_prompt: JSON.stringify(t.llm_request).slice(0, 20000),\n    error: r.error ? String(r.error?.message ?? r.error) : null\n  },\n  flags\n}}];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000008",
+      "name": "Record AI step",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// The tool came back empty or broken. Do NOT hand the model nothing and let it improvise.\nreturn [{ json: {\n  ...$json,\n  answer: \"I couldn't load the lesson notes for that topic just now, so I won't guess. Please try again in a minute, or pick your topic from the list.\",\n  llm: { skipped: true, model: null, status: 'skipped', latency_ms: 0, input_tokens: null, output_tokens: null, stop_reason: null,\n         raw_prompt: '(model not called: no lesson content)', error: null }\n}}];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000009",
+      "name": "Safe fallback (no lesson found)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turns everything we recorded into ONE flat row = one trace you can look up later.\nconst t = $json;\nconst total = Date.now() - t.t0;\nconst flags = [...(t.flags || [])];\nif (total > 15000) flags.push('slow_turn');\nreturn [{ json: {\n  trace_id: t.trace_id,\n  started_at: t.started_at,\n  session_id: t.session_id,\n  topic: t.topic,\n  student_message: t.student_message,\n  answer: t.answer,\n  status: flags.length ? 'SUSPICIOUS' : 'ok',\n  flags: flags.join(', '),\n  total_ms: total,\n  tool_status: String(t.tool?.status ?? ''),\n  tool_latency_ms: t.tool?.latency_ms ?? null,\n  tool_result_count: t.tool?.result_count ?? 0,\n  tool_request: JSON.stringify(t.tool?.request ?? {}),\n  tool_raw_response: t.tool?.raw_response ?? '',\n  tool_error: t.tool?.error ?? '',\n  llm_model: t.llm?.model ?? '',\n  llm_status: String(t.llm?.status ?? ''),\n  llm_latency_ms: t.llm?.latency_ms ?? null,\n  input_tokens: t.llm?.input_tokens ?? null,\n  output_tokens: t.llm?.output_tokens ?? null,\n  stop_reason: t.llm?.stop_reason ?? '',\n  raw_prompt: t.llm?.raw_prompt ?? '',\n  llm_error: t.llm?.error ?? ''\n}}];"
+      },
+      "id": "a1000000-0000-4000-8000-00000000000a",
+      "name": "Finalize trace",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE_YOUR_GOOGLE_SHEET_URL_HERE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "traces"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-00000000000b",
+      "name": "Save trace row (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1980,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ answer: $('Finalize trace').first().json.answer, trace_id: $('Finalize trace').first().json.trace_id }) }}",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-00000000000c",
+      "name": "Reply to student",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Traced AI tutor turn\nEvery student message gets a **trace_id** and one row in the `traces` sheet: raw prompt, tool request + raw response, latencies (ms), tokens, and **flags** (tool_empty, tool_slow, llm_error, answer_cut_off, mentions_competitor...).\n\nIf the lesson search comes back empty, the model is **not** called, so it cannot invent an answer.\n\nSetup: see build/README.md",
+        "height": 260,
+        "width": 420
+      },
+      "id": "a1000000-0000-4000-8000-00000000000d",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Tutor chat (webhook)": {
+      "main": [
+        [
+          {
+            "node": "Start trace",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start trace": {
+      "main": [
+        [
+          {
+            "node": "Tool: search lesson notes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool: search lesson notes": {
+      "main": [
+        [
+          {
+            "node": "Record tool step",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record tool step": {
+      "main": [
+        [
+          {
+            "node": "Lesson content found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lesson content found?": {
+      "main": [
+        [
+          {
+            "node": "Build prompt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Safe fallback (no lesson found)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build prompt": {
+      "main": [
+        [
+          {
+            "node": "Call AI model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call AI model": {
+      "main": [
+        [
+          {
+            "node": "Record AI step",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record AI step": {
+      "main": [
+        [
+          {
+            "node": "Finalize trace",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Safe fallback (no lesson found)": {
+      "main": [
+        [
+          {
+            "node": "Finalize trace",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finalize trace": {
+      "main": [
+        [
+          {
+            "node": "Save trace row (Google Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save trace row (Google Sheets)": {
+      "main": [
+        [
+          {
+            "node": "Reply to student",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

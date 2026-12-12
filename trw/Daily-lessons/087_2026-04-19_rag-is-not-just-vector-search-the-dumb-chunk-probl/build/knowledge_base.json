@@ -1,0 +1,158 @@
+[
+ {
+  "id": "refund-2022",
+  "text": "Refund policy: you can get a full refund on any TitanStudy purchase within 30 days, no questions asked. Email support to request a refund.",
+  "meta": {
+   "category": "billing",
+   "plan": "all",
+   "year": 2022,
+   "status": "archived",
+   "exam_board": "any",
+   "subject": "any"
+  }
+ },
+ {
+  "id": "refund-2026-premium",
+  "text": "Premium subscription refund and return process: Premium monthly plans can be cancelled any time from Account > Billing. Refund eligibility: a full refund is only given within 7 days of first payment if fewer than 3 tutor sessions were used. After 7 days the plan stays active until the end of the billing month and is not refunded.",
+  "meta": {
+   "category": "billing",
+   "plan": "premium",
+   "year": 2026,
+   "status": "active",
+   "exam_board": "any",
+   "subject": "any"
+  }
+ },
+ {
+  "id": "refund-2026-quizpack",
+  "text": "Quiz pack refund: one-off quiz packs are refunded only if you have not opened any quiz in the pack. Request it from Account > Orders > Return.",
+  "meta": {
+   "category": "billing",
+   "plan": "quizpack",
+   "year": 2026,
+   "status": "active",
+   "exam_board": "any",
+   "subject": "any"
+  }
+ },
+ {
+  "id": "refund-blog",
+  "text": "Blog: 5 tips to get a refund on your exam fees from the exam board if you were ill on the day. Refund rules differ per exam board.",
+  "meta": {
+   "category": "blog",
+   "plan": "all",
+   "year": 2024,
+   "status": "active",
+   "exam_board": "any",
+   "subject": "any"
+  }
+ },
+ {
+  "id": "return-faq-2023",
+  "text": "FAQ: how do I return to my last quiz? Click Continue on the dashboard to return to where you stopped.",
+  "meta": {
+   "category": "faq",
+   "plan": "all",
+   "year": 2023,
+   "status": "active",
+   "exam_board": "any",
+   "subject": "any"
+  }
+ },
+ {
+  "id": "bio-osmosis-aqa-2026",
+  "text": "Osmosis (AQA GCSE Biology 2026 spec): osmosis is the diffusion of water from a dilute solution to a concentrated solution through a partially permeable membrane. Required practical: potato cylinders in sugar solutions, measure percentage change in mass.",
+  "meta": {
+   "category": "syllabus",
+   "plan": "all",
+   "year": 2026,
+   "status": "active",
+   "exam_board": "aqa",
+   "subject": "biology"
+  }
+ },
+ {
+  "id": "bio-osmosis-edexcel-2026",
+  "text": "Osmosis (Edexcel GCSE Biology 2026 spec): osmosis is the net movement of water molecules across a partially permeable membrane from a region of lower solute concentration to higher solute concentration. Core practical: investigate osmosis in potatoes.",
+  "meta": {
+   "category": "syllabus",
+   "plan": "all",
+   "year": 2026,
+   "status": "active",
+   "exam_board": "edexcel",
+   "subject": "biology"
+  }
+ },
+ {
+  "id": "bio-osmosis-old-2016",
+  "text": "Osmosis (old 2016 spec, no longer examined): osmosis is the movement of water through a membrane. Visking tubing experiment with marks for drawing the apparatus.",
+  "meta": {
+   "category": "syllabus",
+   "plan": "all",
+   "year": 2016,
+   "status": "archived",
+   "exam_board": "aqa",
+   "subject": "biology"
+  }
+ },
+ {
+  "id": "bio-diffusion-aqa-2026",
+  "text": "Diffusion (AQA GCSE Biology 2026 spec): diffusion is the spreading out of particles from high concentration to low concentration. Factors: concentration gradient, temperature, surface area.",
+  "meta": {
+   "category": "syllabus",
+   "plan": "all",
+   "year": 2026,
+   "status": "active",
+   "exam_board": "aqa",
+   "subject": "biology"
+  }
+ },
+ {
+  "id": "chem-osmosis-mention",
+  "text": "Chemistry revision: solutions and concentration. Not to be confused with osmosis in biology, which is about water and membranes.",
+  "meta": {
+   "category": "syllabus",
+   "plan": "all",
+   "year": 2026,
+   "status": "active",
+   "exam_board": "aqa",
+   "subject": "chemistry"
+  }
+ },
+ {
+  "id": "billing-2026-payment-methods",
+  "text": "Billing: TitanStudy accepts card and PayPal. Invoices for every payment are in Account > Billing > Invoices.",
+  "meta": {
+   "category": "billing",
+   "plan": "all",
+   "year": 2026,
+   "status": "active",
+   "exam_board": "any",
+   "subject": "any"
+  }
+ },
+ {
+  "id": "billing-2026-premium-upgrade",
+  "text": "Premium subscription: upgrade from Account > Billing to unlock unlimited AI tutor sessions and full quiz history.",
+  "meta": {
+   "category": "billing",
+   "plan": "premium",
+   "year": 2026,
+   "status": "active",
+   "exam_board": "any",
+   "subject": "any"
+  }
+ },
+ {
+  "id": "bio-cells-edexcel-2026",
+  "text": "Cell structure (Edexcel GCSE Biology 2026 spec): the cell membrane controls what enters and leaves the cell. Plant cells also have a cell wall made of cellulose.",
+  "meta": {
+   "category": "syllabus",
+   "plan": "all",
+   "year": 2026,
+   "status": "active",
+   "exam_board": "edexcel",
+   "subject": "biology"
+  }
+ }
+]

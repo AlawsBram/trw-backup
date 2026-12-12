@@ -1,0 +1,352 @@
+{
+  "name": "TitanStudy AI Tutor - Queued LLM Calls (Rate Limit Whiplash)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tutor-ask",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "62af13b5-f648-46d3-8988-d70fb1de901d",
+      "name": "Tutor Request (Webhook)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "a3a495b5-0bca-4968-b5d6-9a5fb4c5190f"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO tutor_jobs (student_id, question) VALUES ($1, $2) RETURNING id, status;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.body.student_id || 'anonymous'), String($json.body.question || '') ] }}"
+        }
+      },
+      "id": "3e613677-4f40-4dec-81c3-cb3b72be361d",
+      "name": "Add Job to Queue",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_ME",
+          "name": "Postgres - TitanStudy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { job_id: $json.id, status: 'processing' } }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "0531110b-9417-4a5b-a17a-ff541e49fdaa",
+      "name": "Reply: Processing",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 5
+            }
+          ]
+        }
+      },
+      "id": "93f18e80-a250-4ef1-a393-35a03152ca22",
+      "name": "Every 5 Seconds",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH free AS (\n  SELECT GREATEST(5 - count(*), 0) AS n\n  FROM tutor_jobs\n  WHERE status = 'processing' AND started_at > now() - interval '5 minutes'\n),\nnext AS (\n  SELECT id FROM tutor_jobs\n  WHERE status = 'queued'\n     OR (status = 'processing' AND started_at <= now() - interval '5 minutes')\n  ORDER BY created_at\n  LIMIT (SELECT n FROM free)\n  FOR UPDATE SKIP LOCKED\n)\nUPDATE tutor_jobs j\nSET status = 'processing', started_at = now(), attempts = j.attempts + 1\nFROM next\nWHERE j.id = next.id\nRETURNING j.id, j.question, j.attempts;",
+        "options": {}
+      },
+      "id": "74efe4e9-165d-45bb-9977-caea10794801",
+      "name": "Claim Up To 5 Jobs",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        240,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_ME",
+          "name": "Postgres - TitanStudy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'gpt-4o-mini', max_tokens: 700, messages: [ { role: 'system', content: \"You are TitanStudy's friendly AI tutor. Explain step by step for a high-school student, check understanding with one short question at the end, and never just give the final answer to a quiz item.\" }, { role: 'user', content: $json.question } ] }) }}",
+        "options": {
+          "timeout": 60000,
+          "batching": {
+            "batch": {
+              "batchSize": 5,
+              "batchInterval": 0
+            }
+          }
+        }
+      },
+      "id": "58aaad96-cbf9-461a-8564-a6097c0c8423",
+      "name": "Call LLM (retries on 429)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_ME",
+          "name": "OpenAI Bearer Header"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE tutor_jobs SET status = 'done', answer = $2, finished_at = now(), last_error = NULL WHERE id = $1::uuid;",
+        "options": {
+          "queryReplacement": "={{ [ $('Claim Up To 5 Jobs').item.json.id, $json.choices[0].message.content ] }}"
+        }
+      },
+      "id": "5e106463-976a-474f-8c7a-6192183a7180",
+      "name": "Save Answer",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        760,
+        220
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_ME",
+          "name": "Postgres - TitanStudy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE tutor_jobs SET status = CASE WHEN attempts >= 3 THEN 'failed' ELSE 'queued' END, last_error = $2 WHERE id = $1::uuid;",
+        "options": {
+          "queryReplacement": "={{ [ $('Claim Up To 5 Jobs').item.json.id, String(($json.error && ($json.error.message || JSON.stringify($json.error))) || 'LLM call failed').slice(0, 500) ] }}"
+        }
+      },
+      "id": "bbe5a4c7-8268-4ff3-ba55-4fa16055e878",
+      "name": "Requeue or Mark Failed",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        760,
+        400
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_ME",
+          "name": "Postgres - TitanStudy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "tutor-status",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "ede05a55-eff3-4937-93db-d862a7db51a3",
+      "name": "Status Check (Webhook)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        620
+      ],
+      "webhookId": "5ffbe0b1-620e-4afa-b544-4269dcbc6454"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, status, answer, attempts FROM tutor_jobs WHERE id::text = $1;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.query.job_id || '') ] }}"
+        }
+      },
+      "id": "de728141-a96b-4ff3-9100-2064037b129a",
+      "name": "Look Up Job",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        240,
+        620
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_ME",
+          "name": "Postgres - TitanStudy"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.id ? { job_id: $json.id, status: $json.status, answer: $json.answer || null } : { status: 'not_found' } }}",
+        "options": {}
+      },
+      "id": "455879ac-4baf-4e8a-84ea-970592bf8355",
+      "name": "Reply: Job Status",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Rate Limit Whiplash fix\nTop row: student asks -> job saved -> instant 202 'processing'.\nMiddle row: every 5s take at most 5 jobs (never more than 5 running) -> LLM with 4 tries, 2s apart -> save answer, or requeue (max 3 rounds).\nBottom row: website polls /tutor-status?job_id=... every 2s.\nRun build/schema.sql first. Set both credentials.",
+        "height": 220,
+        "width": 620
+      },
+      "id": "4480b618-44a8-47c6-87bb-a29ec903d4dd",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -260
+      ]
+    }
+  ],
+  "connections": {
+    "Tutor Request (Webhook)": {
+      "main": [
+        [
+          {
+            "node": "Add Job to Queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Job to Queue": {
+      "main": [
+        [
+          {
+            "node": "Reply: Processing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 5 Seconds": {
+      "main": [
+        [
+          {
+            "node": "Claim Up To 5 Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim Up To 5 Jobs": {
+      "main": [
+        [
+          {
+            "node": "Call LLM (retries on 429)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call LLM (retries on 429)": {
+      "main": [
+        [
+          {
+            "node": "Save Answer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Requeue or Mark Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status Check (Webhook)": {
+      "main": [
+        [
+          {
+            "node": "Look Up Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Look Up Job": {
+      "main": [
+        [
+          {
+            "node": "Reply: Job Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

@@ -1,0 +1,595 @@
+{
+  "name": "TitanStudy - Async Study Pack Queue",
+  "nodes": [
+    {
+      "id": "wh-new",
+      "name": "Webhook: New Study Pack",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "titan-study-pack-new",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "titan/study-pack",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      }
+    },
+    {
+      "id": "make-job-ticket",
+      "name": "Make Job Ticket",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Turn the student's request into a queue ticket. Runs in milliseconds.\nconst b = $json.body || {};\nconst missing = ['student_name', 'subject', 'exam_date'].filter(k => !b[k]);\nif (missing.length) throw new Error('Missing fields: ' + missing.join(', '));\nconst id = 'job_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);\nreturn [{ json: {\n  id,\n  kind: 'study_pack',\n  status: 'queued',\n  input: {\n    student_name: String(b.student_name).slice(0, 80),\n    subject: String(b.subject).slice(0, 80),\n    exam_date: String(b.exam_date).slice(0, 20),\n    weak_topics: String(b.weak_topics || '').slice(0, 1000),\n    hours_per_week: Number(b.hours_per_week || 5)\n  }\n}}];"
+      }
+    },
+    {
+      "id": "queue-insert-job",
+      "name": "Queue: Insert Job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-PROJECT.supabase.co/rest/v1/jobs",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ id: $json.id, kind: $json.kind, status: 'queued', input: $json.input }) }}"
+      },
+      "credentials": {
+        "supabaseApi": {
+          "id": "REPLACE_ME",
+          "name": "Supabase TitanStudy"
+        }
+      }
+    },
+    {
+      "id": "respond-202",
+      "name": "Respond: 202 Got It",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ jobId: $json.id, status: 'queued', message: 'Got it! Your study pack is being written. Check back in about a minute.', statusUrl: '/webhook/titan/study-pack-status?id=' + $json.id }) }}",
+        "options": {
+          "responseCode": 202,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "sched",
+      "name": "Every 2 Minutes: Sweep Queue",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        220
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "queue-oldest-queued-job",
+      "name": "Queue: Oldest Queued Job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        220
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://YOUR-PROJECT.supabase.co/rest/v1/jobs?status=eq.queued&order=created_at.asc&limit=1",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "supabaseApi": {
+          "id": "REPLACE_ME",
+          "name": "Supabase TitanStudy"
+        }
+      }
+    },
+    {
+      "id": "claim-job",
+      "name": "Claim Job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        100
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://YOUR-PROJECT.supabase.co/rest/v1/jobs?id=eq.{{ $json.id }}&status=eq.queued",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ status: 'processing', started_at: $now.toISO(), attempts: ($json.attempts || 0) + 1 }) }}"
+      },
+      "credentials": {
+        "supabaseApi": {
+          "id": "REPLACE_ME",
+          "name": "Supabase TitanStudy"
+        }
+      }
+    },
+    {
+      "id": "did-we-win-the-claim?",
+      "name": "Did We Win The Claim?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1010,
+        260
+      ],
+      "parameters": {
+        "jsCode": "// Supabase returns [] if the queue was empty or another run already claimed this job.\n// Returning [] here stops the workflow, so Claude is never called twice for one job.\nreturn $input.all().filter(i => i.json && i.json.id && i.json.status === 'processing');"
+      }
+    },
+    {
+      "id": "claude",
+      "name": "Claude: Write Study Pack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        100
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_ME_2",
+          "name": "Anthropic x-api-key"
+        }
+      },
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2026-10-21"
+            },
+            {
+              "name": "anthropic-beta",
+              "value": "server-side-fallback-2026-07-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: 'claude-opus-5-5',\n  max_tokens: 16000,\n  thinking: { type: 'adaptive' },\n  output_config: { effort: 'medium' },\n  fallbacks: 'default',\n  system: 'You are TitanStudy\\'s AI tutor. You write clear, encouraging, realistic revision plans for teenage students. Use simple language. Output GitHub-flavoured markdown only.',\n  messages: [{ role: 'user', content:\n    'Write a personalised 5-section study pack for ' + $json.input.student_name + '.\\n' +\n    'Subject: ' + $json.input.subject + '\\n' +\n    'Exam date: ' + $json.input.exam_date + ' (today is ' + $now.toFormat('yyyy-MM-dd') + ')\\n' +\n    'Weak topics (student\\'s own words): ' + ($json.input.weak_topics || 'not given') + '\\n' +\n    'Hours available per week: ' + $json.input.hours_per_week + '\\n\\n' +\n    'Sections: 1) Where you are now, 2) Week-by-week plan up to the exam, 3) The weak topics explained simply with one worked example each, ' +\n    '4) 10 practice questions with answers at the end, 5) Exam-day checklist.'\n  }]\n}) }}",
+        "options": {
+          "timeout": 300000
+        }
+      }
+    },
+    {
+      "id": "extract-study-pack-text",
+      "name": "Extract Study Pack Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        40
+      ],
+      "parameters": {
+        "jsCode": "// Pull the text out of Claude's reply (thinking blocks come first; keep only text blocks).\nconst r = $json;\nconst job = $('Did We Win The Claim?').first().json;\nif (r.stop_reason === 'refusal') throw new Error('Claude declined this request');\nconst text = (r.content || []).filter(c => c.type === 'text').map(c => c.text).join('\\n').trim();\nif (!text) throw new Error('Empty reply from Claude (stop_reason: ' + r.stop_reason + ')');\nreturn [{ json: { id: job.id, result: text, truncated: r.stop_reason === 'max_tokens' } }];"
+      }
+    },
+    {
+      "id": "queue-mark-done",
+      "name": "Queue: Mark Done",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        40
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://YOUR-PROJECT.supabase.co/rest/v1/jobs?id=eq.{{ $json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ status: 'done', result: $json.result, finished_at: $now.toISO() }) }}"
+      },
+      "credentials": {
+        "supabaseApi": {
+          "id": "REPLACE_ME",
+          "name": "Supabase TitanStudy"
+        }
+      }
+    },
+    {
+      "id": "queue-mark-failed",
+      "name": "Queue: Mark Failed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1340,
+        220
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://YOUR-PROJECT.supabase.co/rest/v1/jobs?id=eq.{{ $('Did We Win The Claim?').first().json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ status: 'failed', error: String($json.error && ($json.error.message || JSON.stringify($json.error)) || 'unknown error').slice(0, 500), finished_at: $now.toISO() }) }}"
+      },
+      "credentials": {
+        "supabaseApi": {
+          "id": "REPLACE_ME",
+          "name": "Supabase TitanStudy"
+        }
+      }
+    },
+    {
+      "id": "wh-status",
+      "name": "Webhook: Job Status",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        460
+      ],
+      "webhookId": "titan-study-pack-status",
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "titan/study-pack-status",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      }
+    },
+    {
+      "id": "queue-read-job",
+      "name": "Queue: Read Job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        460
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://YOUR-PROJECT.supabase.co/rest/v1/jobs?id=eq.{{ encodeURIComponent($json.query.id || 'none') }}&select=id,status,result,error,created_at,finished_at",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "supabaseApi": {
+          "id": "REPLACE_ME",
+          "name": "Supabase TitanStudy"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "shape-status",
+      "name": "Shape Status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        460
+      ],
+      "parameters": {
+        "jsCode": "// Shape the status answer the website polls every few seconds.\nconst row = $input.first().json;\nif (!row || !row.id) return [{ json: { found: false, status: 'unknown' } }];\nreturn [{ json: {\n  found: true, jobId: row.id, status: row.status,\n  result: row.status === 'done' ? row.result : null,\n  error: row.status === 'failed' ? row.error : null,\n  created_at: row.created_at, finished_at: row.finished_at\n}}];"
+      }
+    },
+    {
+      "id": "respond-status",
+      "name": "Respond: Status",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        460
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "note",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -300
+      ],
+      "parameters": {
+        "width": 760,
+        "height": 260,
+        "content": "## TitanStudy async study-pack queue\n**A (top):** website POSTs -> ticket saved in Supabase `jobs` -> answers 202 + jobId in milliseconds -> worker starts.\n**B (middle):** every 2 min, pick up any job still `queued` (crash safety net).\n**Worker:** Claim (queued->processing, only one wins) -> Claude (can take 1-2 min, fine here) -> done/failed.\n**C (bottom):** website polls GET status?id=... every 3 s.\nSetup: replace YOUR-PROJECT.supabase.co, pick Supabase + Header Auth (x-api-key) credentials, run supabase_jobs.sql, Activate."
+      }
+    }
+  ],
+  "connections": {
+    "Webhook: New Study Pack": {
+      "main": [
+        [
+          {
+            "node": "Make Job Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make Job Ticket": {
+      "main": [
+        [
+          {
+            "node": "Queue: Insert Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Queue: Insert Job": {
+      "main": [
+        [
+          {
+            "node": "Respond: 202 Got It",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond: 202 Got It": {
+      "main": [
+        [
+          {
+            "node": "Claim Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 2 Minutes: Sweep Queue": {
+      "main": [
+        [
+          {
+            "node": "Queue: Oldest Queued Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Queue: Oldest Queued Job": {
+      "main": [
+        [
+          {
+            "node": "Claim Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim Job": {
+      "main": [
+        [
+          {
+            "node": "Did We Win The Claim?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Did We Win The Claim?": {
+      "main": [
+        [
+          {
+            "node": "Claude: Write Study Pack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude: Write Study Pack": {
+      "main": [
+        [
+          {
+            "node": "Extract Study Pack Text",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Queue: Mark Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Study Pack Text": {
+      "main": [
+        [
+          {
+            "node": "Queue: Mark Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook: Job Status": {
+      "main": [
+        [
+          {
+            "node": "Queue: Read Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Queue: Read Job": {
+      "main": [
+        [
+          {
+            "node": "Shape Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape Status": {
+      "main": [
+        [
+          {
+            "node": "Respond: Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 600
+  },
+  "pinData": {},
+  "active": false
+}

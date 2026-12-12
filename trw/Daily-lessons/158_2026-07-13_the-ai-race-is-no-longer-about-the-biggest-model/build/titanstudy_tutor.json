@@ -1,0 +1,32 @@
+{
+  "title": "TitanStudy AI tutor - one big model vs routed",
+  "outcome": "one student message answered correctly (quiz answer graded, FAQ answered, or concept explained)",
+  "outcomes_per_month": 10000,
+  "value_per_outcome": 0.02,
+  "_note_prices": "EXAMPLE prices in USD per 1 million tokens. Check your provider's pricing page and replace. 'code' = n8n IF/Switch/Code nodes, free per run on your self-hosted n8n.",
+  "prices": {
+    "code":  {"input_per_million": 0.0,  "output_per_million": 0.0},
+    "small": {"input_per_million": 1.0,  "output_per_million": 5.0},
+    "big":   {"input_per_million": 15.0, "output_per_million": 75.0}
+  },
+  "designs": {
+    "BEFORE - one big agent does everything": [
+      {"name": "Big model reads full chat history + whole syllabus and answers", "tier": "big",
+       "share": 1.0, "input_tokens": 6000, "output_tokens": 500, "retry_rate": 0.15},
+      {"name": "Big model calls 'lookup_quiz' tool (often not needed)", "tier": "big",
+       "share": 0.6, "input_tokens": 6500, "output_tokens": 80}
+    ],
+    "AFTER - routed by difficulty": [
+      {"name": "Quiz answer? compare to answer key (IF node)", "tier": "code",
+       "share": 1.0},
+      {"name": "Classify message: faq / hint / deep (small)", "tier": "small",
+       "share": 0.6, "input_tokens": 350, "output_tokens": 10},
+      {"name": "FAQ answered from cache / FAQ table", "tier": "small",
+       "share": 0.15, "input_tokens": 600, "output_tokens": 120, "cache_hit_rate": 0.7},
+      {"name": "Hint/simple explanation + retrieved lesson snippet", "tier": "small",
+       "share": 0.3, "input_tokens": 1200, "output_tokens": 250, "retry_rate": 0.05},
+      {"name": "Deep multi-step explanation (big model)", "tier": "big",
+       "share": 0.15, "input_tokens": 2500, "output_tokens": 600, "retry_rate": 0.05}
+    ]
+  }
+}

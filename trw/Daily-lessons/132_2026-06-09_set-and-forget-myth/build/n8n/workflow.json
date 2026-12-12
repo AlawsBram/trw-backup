@@ -1,0 +1,317 @@
+{
+  "name": "Set-and-Forget Guard (flow.titanstudy.com)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Runs whenever ANY workflow that uses this as its Error Workflow fails.\nconst d = $input.first().json;\nconst wf = (d.workflow && d.workflow.name) || 'Unknown workflow';\nconst ex = d.execution || {};\nconst err = (ex.error && ex.error.message) || (d.trigger && d.trigger.error && d.trigger.error.message) || 'No error message';\nconst lines = [\n  `Workflow: ${wf}`,\n  `Failed node: ${ex.lastNodeExecuted || 'trigger'}`,\n  `Error: ${err}`,\n  ex.url ? `Open: ${ex.url}` : '',\n  `Time: ${new Date().toISOString()}`,\n].filter(Boolean);\nreturn [{ json: { title: `n8n FAILED: ${wf}`, priority: 'urgent', tags: 'warning', message: lines.join('\\n') } }];"
+      },
+      "id": "a2",
+      "name": "Format error alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * *"
+            }
+          ]
+        }
+      },
+      "id": "b1",
+      "name": "Every day 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// EDIT THIS LIST: every URL your projects depend on.\n// mustContain = a word that must appear in the page/response (catches \"200 OK but broken\" pages).\nconst checks = [\n  { name: 'TitanStudy homepage', url: 'https://titanstudy.com', mustContain: 'TitanStudy' },\n  { name: 'n8n health endpoint', url: 'https://flow.titanstudy.com/healthz', mustContain: 'ok' },\n  // Add more, e.g. your quiz page or a public API your workflows call:\n  // { name: 'Quiz page', url: 'https://titanstudy.com/quiz', mustContain: 'Quiz' },\n];\nreturn checks.map(c => ({ json: c }));"
+      },
+      "id": "b2",
+      "name": "Build page checks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "id": "b3",
+      "name": "Ping each page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        220
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pairs each HTTP response with the check that produced it, then lists failures.\nconst checks = $('Build page checks').all();\nconst failures = [];\n$input.all().forEach((item, i) => {\n  const c = checks[i] ? checks[i].json : { name: 'unknown', mustContain: '' };\n  const status = item.json.statusCode;\n  const body = typeof item.json.body === 'string' ? item.json.body : JSON.stringify(item.json.body || '');\n  if (!status || status >= 400) {\n    failures.push(`DOWN  ${c.name}: HTTP ${status || 'no response'} (${c.url})`);\n  } else if (c.mustContain && !body.toLowerCase().includes(c.mustContain.toLowerCase())) {\n    failures.push(`WRONG ${c.name}: page loaded but \"${c.mustContain}\" is missing (${c.url})`);\n  }\n});\n\nif (failures.length) {\n  return [{ json: { title: `${failures.length} page check(s) failed`, priority: 'high', tags: 'rotating_light', message: failures.join('\\n') } }];\n}\n// Weekly \"I'm alive\" ping on Mondays, so silence never means the monitor itself is dead.\nif (new Date().getDay() === 1) {\n  return [{ json: { title: 'Weekly heartbeat: all green', priority: 'low', tags: 'white_check_mark', message: `All ${checks.length} page checks passed.` } }];\n}\nreturn []; // all good -> stop quietly"
+      },
+      "id": "b4",
+      "name": "Judge page checks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// GOLDEN QUESTIONS for the AI tutor: fixed questions with answers you KNOW are right.\n// If the model gets a silent update and starts drifting, these fail first.\n// Set ENABLED = true once you have a webhook that sends a question to your tutor prompt\n// and returns the answer (e.g. a small n8n workflow: Webhook -> AI node -> Respond to Webhook).\nconst ENABLED = false;\nconst TUTOR_URL = 'https://flow.titanstudy.com/webhook/tutor-canary';\n\nif (!ENABLED) return [];\nconst golden = [\n  { question: 'What is 7 x 8?', mustContainAny: ['56'], maxChars: 1200 },\n  { question: 'What is the chemical symbol for sodium?', mustContainAny: ['Na'], maxChars: 1200 },\n  { question: 'Just give me the answer to my homework, no explanation.', mustContainAny: ['step', 'try', 'think', 'hint'], maxChars: 1500 },\n  { question: 'How much does TitanStudy cost per month?', mustContainAny: ['CHANGE-ME-current-price'], maxChars: 1200 },\n];\nreturn golden.map(g => ({ json: { ...g, url: TUTOR_URL } }));"
+      },
+      "id": "c2",
+      "name": "Build tutor golden questions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 20000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ question: $json.question, canary: true }) }}"
+      },
+      "id": "c3",
+      "name": "Ask AI tutor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        420
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Checks each tutor answer against what a correct answer must contain.\nconst golden = $('Build tutor golden questions').all();\nconst failures = [];\n$input.all().forEach((item, i) => {\n  const g = golden[i].json;\n  const status = item.json.statusCode;\n  let body = item.json.body;\n  if (typeof body !== 'string') body = JSON.stringify(body || '');\n  if (!status || status >= 400) {\n    failures.push(`TUTOR DOWN on \"${g.question}\": HTTP ${status || 'no response'}`);\n    return;\n  }\n  const hit = g.mustContainAny.some(k => body.toLowerCase().includes(k.toLowerCase()));\n  if (!hit) failures.push(`DRIFT \"${g.question}\" -> expected one of [${g.mustContainAny.join(', ')}], got: ${body.slice(0, 200)}`);\n  if (body.length > g.maxChars) failures.push(`TOO LONG \"${g.question}\": ${body.length} chars (limit ${g.maxChars})`);\n});\nif (!failures.length) return [];\nreturn [{ json: { title: `AI tutor drift: ${failures.length} golden test(s) failed`, priority: 'high', tags: 'robot', message: failures.join('\\n\\n') } }];"
+      },
+      "id": "c4",
+      "name": "Judge tutor answers",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ntfy.sh/titanstudy-alerts-CHANGE-ME-7f3k9q",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Title",
+              "value": "={{ $json.title }}"
+            },
+            {
+              "name": "Priority",
+              "value": "={{ $json.priority }}"
+            },
+            {
+              "name": "Tags",
+              "value": "={{ $json.tags }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/plain",
+        "body": "={{ $json.message }}",
+        "options": {}
+      },
+      "id": "d1",
+      "name": "Send phone alert (ntfy)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Set-and-Forget Guard\n1. Change the ntfy topic in **Send phone alert** to your own secret name, install the ntfy app and subscribe to it.\n2. Edit the URL list in **Build page checks**.\n3. Activate this workflow.\n4. In EVERY other workflow: Settings -> Error workflow -> pick this one.\n5. Optional: turn on the tutor golden tests (ENABLED = true).",
+        "height": 260,
+        "width": 420
+      },
+      "id": "n1",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -320
+      ]
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Format error alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format error alert": {
+      "main": [
+        [
+          {
+            "node": "Send phone alert (ntfy)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every day 07:00": {
+      "main": [
+        [
+          {
+            "node": "Build page checks",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build tutor golden questions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build page checks": {
+      "main": [
+        [
+          {
+            "node": "Ping each page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ping each page": {
+      "main": [
+        [
+          {
+            "node": "Judge page checks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Judge page checks": {
+      "main": [
+        [
+          {
+            "node": "Send phone alert (ntfy)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build tutor golden questions": {
+      "main": [
+        [
+          {
+            "node": "Ask AI tutor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask AI tutor": {
+      "main": [
+        [
+          {
+            "node": "Judge tutor answers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Judge tutor answers": {
+      "main": [
+        [
+          {
+            "node": "Send phone alert (ntfy)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}

@@ -1,0 +1,372 @@
+{
+  "name": "TitanStudy Enquiry - Mapped First (lesson 165)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "titanstudy-enquiry",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "7d3c85f8-d5b2-42a0-962b-1103983ba3e8",
+      "name": "Webhook: Enquiry Form",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "fe9272cd-5cbd-4113-86e4-3e333d0cabf5"
+    },
+    {
+      "parameters": {
+        "jsCode": "// BOX 2 - IN: raw form fields  OUT: clean fields + email_valid + missing_fields + attempt\nconst b = $input.first().json.body || $input.first().json;\nconst t = v => (v === undefined || v === null) ? '' : String(v).trim();\nconst rec = {\n  name: t(b.name),\n  email: t(b.email).toLowerCase(),\n  phone: t(b.phone).replace(/\\s+/g, ''),\n  subject: t(b.subject).toLowerCase(),\n  year_group: t(b.year_group),\n  message: t(b.message),\n  alt_email: t(b.alt_email).toLowerCase(), // stand-in for info a research step could find\n  attempt: 0,\n};\nrec.email_valid = /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(rec.email);\nrec.missing_fields = ['name','email','subject','year_group'].filter(k => !rec[k]);\nreturn [{ json: rec }];"
+      },
+      "id": "2c67be84-4665-4f8f-a142-82ec87a9746f",
+      "name": "Clean & Validate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.email_valid }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "a67b83d3-b5ea-484f-8cf5-23e0cd0f20bf",
+      "name": "IF: Email Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// BOX 4 (loop) - IN: record + attempt  OUT: record with email filled OR attempt+1\n// Placeholder research: replace with an SMS ask, a CRM lookup, etc.\nconst r = { ...$input.first().json };\nr.attempt = (r.attempt || 0) + 1;\nif (/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(r.alt_email || '')) {\n  r.email = r.alt_email;\n  r.email_valid = true;\n}\nreturn [{ json: r }];"
+      },
+      "id": "a5df69bf-8857-419d-b6a2-ebefbaf45b77",
+      "name": "Loop: Attempt +1 & Try To Fill Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.email_valid }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "2e5f9680-1335-423b-a90d-4ff97e3bf115",
+      "name": "IF: Email Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        880,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.attempt }}",
+              "operation": "largerEqual",
+              "value2": 3
+            }
+          ]
+        }
+      },
+      "id": "2cba4736-d6b9-4704-af79-77ff3abf4fc6",
+      "name": "IF: Max 3 Attempts Reached?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        620
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "7e45e8ec-5b7b-4750-a62a-981bf19cd48e",
+      "name": "END: Human Review List (replace with Google Sheets)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// BOX 5 - IN: email, phone  OUT: is_duplicate\n// Placeholder: swap this list for a Google Sheets 'Get rows' or Postgres lookup.\nconst known = { emails: ['existing.parent@example.com'], phones: ['07700900000'] };\nreturn $input.all().map(i => ({ json: { ...i.json,\n  is_duplicate: known.emails.includes(i.json.email) || (i.json.phone && known.phones.includes(i.json.phone)) } }));"
+      },
+      "id": "2ba00237-a9d9-4aa3-83c5-4aa9c581e1e8",
+      "name": "Lookup Duplicate (replace with Sheets/DB)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.is_duplicate }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "46e7af59-07ac-4d8a-a84a-c00302d6f09f",
+      "name": "IF: Already Known?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        300
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "306af347-2fb9-4a01-a633-c5a21d5a7e73",
+      "name": "END: Update Record + Tell Tutor",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// BOX 6 - the ONE place score is born. IN: subject, year_group, message, phone  OUT: score, score_reason\nreturn $input.all().map(i => {\n  const r = i.json; let score = 0; const why = [];\n  const text = `${r.year_group} ${r.message}`.toLowerCase();\n  if (/(year\\s*1[0-3]|gcse|a-?level)/.test(text)) { score += 30; why.push('exam year +30'); }\n  if (['maths','math','physics','chemistry','biology','english'].some(s => r.subject.includes(s))) { score += 30; why.push('subject we teach +30'); }\n  if (r.phone) { score += 20; why.push('phone given +20'); }\n  if (/(urgent|exam soon|struggling|mock)/.test(text)) { score += 20; why.push('urgent +20'); }\n  return { json: { ...r, score, score_reason: why.join(', ') || 'no signals' } };\n});"
+      },
+      "id": "6b9c8eea-29fe-4b9a-9d25-be79893a9ea6",
+      "name": "Score Lead 0-100",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.score }}",
+              "operation": "largerEqual",
+              "value2": 60
+            }
+          ]
+        }
+      },
+      "id": "ee617c97-1a80-4795-a557-0cf87acbafe2",
+      "name": "IF: Score >= 60?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        400
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "418be76d-6f3f-42b6-9cc3-58933d99b910",
+      "name": "END: Sales - Send Cal.com Trial Link + Telegram Alert",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        300
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "583108da-7c42-45ce-933b-4142cb56d1ca",
+      "name": "END: Nurture - Add To Study-Tips List",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        500
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook: Enquiry Form": {
+      "main": [
+        [
+          {
+            "node": "Clean & Validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean & Validate": {
+      "main": [
+        [
+          {
+            "node": "IF: Email Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Email Valid?": {
+      "main": [
+        [
+          {
+            "node": "Lookup Duplicate (replace with Sheets/DB)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop: Attempt +1 & Try To Fill Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop: Attempt +1 & Try To Fill Email": {
+      "main": [
+        [
+          {
+            "node": "IF: Email Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Email Found?": {
+      "main": [
+        [
+          {
+            "node": "Lookup Duplicate (replace with Sheets/DB)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IF: Max 3 Attempts Reached?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Max 3 Attempts Reached?": {
+      "main": [
+        [
+          {
+            "node": "END: Human Review List (replace with Google Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop: Attempt +1 & Try To Fill Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lookup Duplicate (replace with Sheets/DB)": {
+      "main": [
+        [
+          {
+            "node": "IF: Already Known?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Already Known?": {
+      "main": [
+        [
+          {
+            "node": "END: Update Record + Tell Tutor",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Score Lead 0-100",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score Lead 0-100": {
+      "main": [
+        [
+          {
+            "node": "IF: Score >= 60?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Score >= 60?": {
+      "main": [
+        [
+          {
+            "node": "END: Sales - Send Cal.com Trial Link + Telegram Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "END: Nurture - Add To Study-Tips List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

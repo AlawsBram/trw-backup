@@ -5,7 +5,8 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "titanstudy-support",
-        "options": {}
+        "options": {},
+        "authentication": "headerAuth"
       },
       "id": "9a8e2ad1-c1cb-4b24-9110-c1678e93ec0e",
       "name": "Webhook: new support ticket",
@@ -15,7 +16,8 @@
         0,
         300
       ],
-      "webhookId": "44e1c301-6b37-484d-b75c-ea21e8d3e47e"
+      "webhookId": "44e1c301-6b37-484d-b75c-ea21e8d3e47e",
+      "notes": "Locked door: Header Auth credential, name 'X-TitanStudy-Secret', value = a long random string. Your TitanStudy contact form must send this header, or n8n rejects the request (403)."
     },
     {
       "parameters": {

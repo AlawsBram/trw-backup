@@ -1,0 +1,4 @@
+{"name":"TitanStudy new signup","nodes":[
+ {"name":"Webhook","type":"n8n-nodes-base.webhook","parameters":{"path":"titan-signup-8f2k","httpMethod":"POST"}},
+ {"name":"Send to Telegram","type":"n8n-nodes-base.httpRequest","parameters":{"url":"https://api.telegram.org/bot123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsawz/sendMessage"}}
+],"connections":{}}

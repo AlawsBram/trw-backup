@@ -1,0 +1,31 @@
+{
+  "calm_easy_question": {
+    "session_id": "s-001", "user_name": "Amir Khan", "user_email": "amir@example.com",
+    "message": "How do I reset my password?",
+    "history": [], "tool_calls": []
+  },
+  "weird_request_apology_loop": {
+    "session_id": "s-002", "user_name": "Sarah Jones", "user_email": "sarah@example.com",
+    "message": "Can I move my leftover 2025 session credits onto my son's account instead?",
+    "history": [
+      {"role": "user", "text": "I want to use my old credits for my son"},
+      {"role": "ai", "text": "I apologise for the inconvenience, let me check that for you."},
+      {"role": "user", "text": "ok"},
+      {"role": "ai", "text": "Sorry, I'm unable to process that request right now."}
+    ],
+    "tool_calls": [
+      {"tool": "transfer_credits", "ok": false, "error": "cross-account transfer not supported"},
+      {"tool": "transfer_credits", "ok": false, "error": "cross-account transfer not supported"}
+    ]
+  },
+  "shouting_for_human": {
+    "session_id": "s-003", "user_name": "Dan Lee", "user_email": "dan@example.com",
+    "message": "LET ME SPEAK TO A HUMAN",
+    "history": [{"role": "ai", "text": "I'm your AI study assistant. How can I help?"}], "tool_calls": []
+  },
+  "high_stakes_refund": {
+    "session_id": "s-004", "user_name": "Priya Patel", "user_email": "priya@example.com",
+    "message": "I was charged twice, I want a refund or I'm calling my bank for a chargeback",
+    "history": [], "tool_calls": [{"tool": "lookup_payments", "ok": true}]
+  }
+}

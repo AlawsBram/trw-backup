@@ -1,0 +1,223 @@
+{
+  "name": "TitanStudy - one lead, many interfaces",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "titanstudy-trial-lead",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "TitanStudy trial form (Webhook)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "5c1f2b6e-7d1a-4c55-9a7e-1e2f3a4b5c6d"
+    },
+    {
+      "parameters": {
+        "jsCode": "function scoreLead(b) {\n  const clean = (v) => (v === undefined || v === null ? '' : String(v).trim());\n  const lead = {\n    parent_name: clean(b.parent_name),\n    email: clean(b.email).toLowerCase(),\n    phone: clean(b.phone),\n    student_year: clean(b.student_year),\n    subject: clean(b.subject),\n    exam_date: clean(b.exam_date),\n    budget_per_hour: Number(b.budget_per_hour) || 0,\n    message: clean(b.message),\n    source: clean(b.source) || 'website-form',\n  };\n  let score = 0;\n  const reasons = [];\n  if (lead.phone) { score += 20; reasons.push('gave a phone number'); }\n  if (/gcse|a[- ]?level|year 1[0-3]|ib/i.test(lead.student_year + ' ' + lead.subject)) {\n    score += 20; reasons.push('exam-year student');\n  }\n  if (lead.exam_date) {\n    const days = (new Date(lead.exam_date) - new Date()) / 86400000;\n    if (days > 0 && days <= 60) { score += 30; reasons.push(`exam in ${Math.round(days)} days`); }\n    else if (days > 60 && days <= 180) { score += 10; reasons.push('exam within 6 months'); }\n  }\n  if (lead.budget_per_hour >= 30) { score += 20; reasons.push(`budget £${lead.budget_per_hour}/h`); }\n  if (lead.message.length >= 40) { score += 10; reasons.push('wrote a real message'); }\n  if (!lead.email.includes('@')) { score -= 50; reasons.push('no valid email'); }\n  const tier = score >= 60 ? 'hot' : score >= 30 ? 'warm' : 'cold';\n  const summary =\n    `${tier.toUpperCase()} lead (${score}/100): ${lead.parent_name || 'Unknown'} - ` +\n    `${lead.subject || 'subject?'} / ${lead.student_year || 'year?'}. ` +\n    `Why: ${reasons.join(', ') || 'nothing stood out'}. ` +\n    `Contact: ${lead.phone || 'no phone'} | ${lead.email || 'no email'}. ` +\n    `Message: \"${lead.message.slice(0, 200)}\"`;\n  return { ...lead, score, tier, reasons: reasons.join('; '), summary,\n           received_at: new Date().toISOString() };\n}\n\n// Webhook puts the form fields in body (JSON or form-encoded)\nreturn $input.all().map(item => ({ json: scoreLead(item.json.body || item.json) }));\n"
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Score lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, message: 'Thanks ' + ($json.parent_name || '') + '! A TitanStudy tutor will be in touch within 24 hours.' }) }}",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Reply to website",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        500,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Add to Leads sheet (mini CRM)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        500,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_ME",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.tier }}",
+              "rightValue": "hot",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Hot lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        500,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "PASTE_YOUR_TELEGRAM_CHAT_ID",
+        "text": "=🔥 {{ $json.summary }}\n\nCall them now: {{ $json.phone }}",
+        "additionalFields": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "Ping owner on phone (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        760,
+        420
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_ME",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "PASTE_YOUR_EMAIL",
+        "subject": "={{ 'New ' + $json.tier + ' TitanStudy lead: ' + ($json.parent_name || $json.email) }}",
+        "emailType": "text",
+        "message": "={{ $json.summary }}\n\nReply to this email's lead at: {{ $json.email }}",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "Email owner (not urgent)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        760,
+        620
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_ME",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "TitanStudy trial form (Webhook)": {
+      "main": [
+        [
+          {
+            "node": "Score lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score lead": {
+      "main": [
+        [
+          {
+            "node": "Reply to website",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Add to Leads sheet (mini CRM)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Hot lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hot lead?": {
+      "main": [
+        [
+          {
+            "node": "Ping owner on phone (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email owner (not urgent)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

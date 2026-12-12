@@ -1,0 +1,59 @@
+{
+  "name": "Weekly Bottleneck Map Reminder",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [ { "field": "weeks", "triggerAtDay": [0], "triggerAtHour": 18 } ] }
+      },
+      "id": "a1",
+      "name": "Every Sunday 18:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "documentId": { "__rl": true, "mode": "url", "value": "PASTE_YOUR_GOOGLE_SHEET_URL_HERE" },
+        "sheetName": { "__rl": true, "mode": "name", "value": "Pipeline" },
+        "options": {}
+      },
+      "id": "a2",
+      "name": "Read Pipeline Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Uses the LAST row of the Pipeline sheet (this week's numbers).\nconst steps = ['leads','outreach','replies','calls','offers','yes','paid'];\nconst rows = $input.all().map(i => i.json);\nconst r = rows[rows.length - 1] || {};\nconst n = Object.fromEntries(steps.map(s => [s, Number(r[s]) || 0]));\nlet kink = null, why = '';\nfor (let i = 0; i < steps.length; i++) {\n  if (n[steps[i]] === 0) { kink = steps[i]; why = i ? `${n[steps[i-1]]} ${steps[i-1]} -> 0 ${steps[i]}` : 'no leads entering the chain'; break; }\n}\nif (!kink) {\n  let worst = 1;\n  for (let i = 1; i < steps.length; i++) {\n    const rate = n[steps[i]] / n[steps[i-1]];\n    if (rate < worst) { worst = rate; kink = steps[i]; why = `${n[steps[i-1]]} ${steps[i-1]} -> ${n[steps[i]]} ${steps[i]} (${Math.round(rate*100)}%)`; }\n  }\n}\nconst chain = steps.map(s => `${s}: ${n[s]}`).join(' -> ');\nreturn [{ json: { chain, kink: kink || 'none', why: why || 'money is flowing', week: r.week || '' } }];"
+      },
+      "id": "a3",
+      "name": "Find Weakest Link",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "fromEmail": "PASTE_SENDER_EMAIL",
+        "toEmail": "PASTE_YOUR_EMAIL",
+        "subject": "=Bottleneck check: weakest link = {{ $json.kink }}",
+        "emailFormat": "text",
+        "text": "=Why am I not making money?\n\nThis week: {{ $json.chain }}\n\nWeakest link: {{ $json.kink }} ({{ $json.why }})\n\n1. What EXACTLY goes wrong at this step? (include a number)\n2. How many hours did I spend on comfort work vs this step?\n3. Fix it myself (10 uncomfortable minutes), commission someone, or partner with a revenue share?\n4. My ONE action for the next 24 hours:",
+        "options": {}
+      },
+      "id": "a4",
+      "name": "Send Reminder Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [660, 0]
+    }
+  ],
+  "connections": {
+    "Every Sunday 18:00": { "main": [ [ { "node": "Read Pipeline Sheet", "type": "main", "index": 0 } ] ] },
+    "Read Pipeline Sheet": { "main": [ [ { "node": "Find Weakest Link", "type": "main", "index": 0 } ] ] },
+    "Find Weakest Link": { "main": [ [ { "node": "Send Reminder Email", "type": "main", "index": 0 } ] ] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}
