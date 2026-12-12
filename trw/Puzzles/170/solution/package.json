@@ -1,0 +1,12 @@
+{
+  "name": "ai-website-critic",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Website Critic: real-browser screenshots + measured checks + expert-panel AI review -> scored professional audit, PDF, Notion/Google Sheets, email to the owner",
+  "main": "server.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "test": "node --no-warnings --test --test-concurrency=1 tests/unit.test.js tests/critic.test.js tests/integrations.test.js tests/e2e.test.js"
+  }
+}

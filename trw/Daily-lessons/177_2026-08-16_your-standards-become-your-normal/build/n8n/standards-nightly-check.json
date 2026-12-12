@@ -1,0 +1,32 @@
+{
+  "name": "Standards nightly check",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [ { "field": "cronExpression", "expression": "30 21 * * *" } ] }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Every night 21:30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "chatId": "REPLACE_WITH_YOUR_TELEGRAM_CHAT_ID",
+        "text": "Standards check:\n1) 20 personalised DMs before 12:00?\n2) Every lead answered within 3h?\n3) Any red executions left on flow.titanstudy.com?\n\nOpen the tracker and tick honestly. What you repeatedly accept becomes your baseline.",
+        "additionalFields": {}
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Telegram nudge",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [240, 0]
+    }
+  ],
+  "connections": {
+    "Every night 21:30": { "main": [ [ { "node": "Telegram nudge", "type": "main", "index": 0 } ] ] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false
+}

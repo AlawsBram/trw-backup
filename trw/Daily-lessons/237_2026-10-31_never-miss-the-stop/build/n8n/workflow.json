@@ -1,0 +1,209 @@
+{
+  "name": "Never Miss The Stop - Daily Commitment Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7,
+              "triggerAtMinute": 15
+            }
+          ]
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "07:15 Bus Leaves",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// 07:15 - the bus leaves. Ask for today's stop and flag yesterday's misses.\nconst OWNER = 'PUT_YOUR_TELEGRAM_CHAT_ID_HERE';\nconst s = $getWorkflowStaticData('global');\nconst yesterday = $now.minus({ days: 1 }).toFormat('yyyy-LL-dd');\nlet warn = '';\nif (s.today && s.today.date === yesterday && !s.today.done) {\n  warn = `\u26a0\ufe0f Yesterday's stop was never confirmed: \"${s.today.objective}\". Streak reset.\\n\\n`;\n  s.streak = 0;\n} else if (s.lastDone && s.lastDone < yesterday) {\n  s.streak = 0;\n}\nconst text = warn + `\ud83d\ude8c 07:15. The bus is leaving.\\nWhat is today's ONE stop?\\nReply: STOP: <objective> @ <HH:MM> <place>`;\nreturn [{ json: { chatId: OWNER, text } }];\n"
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Ask For Today's Stop",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 21,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "21:00 Check-In",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// 21:00 - did you make the stop?\nconst OWNER = 'PUT_YOUR_TELEGRAM_CHAT_ID_HERE';\nconst s = $getWorkflowStaticData('global');\nconst today = $now.toFormat('yyyy-LL-dd');\nlet text;\nif (!s.today || s.today.date !== today) {\n  text = '\ud83d\ude95 No stop was booked today. That was a taxi day. Book tomorrow\\'s at 07:15.';\n} else if (s.today.done) {\n  text = `\u2705 Today's stop is done (${s.today.objective}). Streak: ${s.streak || 0}. Rest up.`;\n} else {\n  text = `\ud83d\udd58 Check-in: did you make the ${s.today.at} stop?\\n\"${s.today.objective}\"\\nReply DONE or MISSED.`;\n}\nreturn [{ json: { chatId: OWNER, text } }];\n"
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Did You Make The Stop?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Telegram: My Reply",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        440
+      ],
+      "webhookId": "b2000000-0000-4000-8000-000000000001",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_ME",
+          "name": "Telegram Daily Stop Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Handles your Telegram messages: STOP: ..., DONE, MISSED, /streak\nconst OWNER = 'PUT_YOUR_TELEGRAM_CHAT_ID_HERE'; // your own Telegram chat id (ask @userinfobot)\nconst s = $getWorkflowStaticData('global');\nconst msg = $json.message || {};\nconst chatId = String((msg.chat && msg.chat.id) || '');\nif (chatId !== OWNER) return []; // ignore anyone who is not you\n\nconst text = (msg.text || '').trim();\nconst today = $now.toFormat('yyyy-LL-dd');\nconst yesterday = $now.minus({ days: 1 }).toFormat('yyyy-LL-dd');\ns.streak = s.streak || 0;\nlet out;\n\nconst m = text.match(/^stop\\s*:\\s*(.+?)\\s*@\\s*(\\d{1,2}[:.]\\d{2})\\s*(.*)$/i);\nif (m) {\n  s.today = { date: today, objective: m[1], at: m[2].replace('.', ':'), place: m[3] || '', done: false };\n  out = `\ud83d\ude8c Stop booked for ${today}\\n` +\n        `Route: ${s.today.objective}\\nTime: ${s.today.at}${s.today.place ? '\\nPlace: ' + s.today.place : ''}\\n\\n` +\n        `Now copy this into #daily-accountability so people are waiting at the stop:\\n\\n` +\n        `\ud83d\udccd ${today} - Today I will: ${s.today.objective} by ${s.today.at}. I'll confirm here in 24h.`;\n} else if (/^done\\b/i.test(text)) {\n  if (!s.today || s.today.date !== today) {\n    out = 'No stop booked for today. Book one first: STOP: <objective> @ <HH:MM> <place>';\n  } else if (s.today.done) {\n    out = `Already marked done. Streak: ${s.streak} day(s).`;\n  } else {\n    s.today.done = true;\n    s.streak = (s.lastDone === yesterday) ? s.streak + 1 : 1;\n    s.lastDone = today;\n    out = `\u2705 Stop made: ${s.today.objective}\\nStreak: ${s.streak} day(s).\\n\\n` +\n          `Post your 24h follow-up:\\n\u2705 ${today} - Done: ${s.today.objective}. Tomorrow: <next stop>.`;\n  }\n} else if (/^missed\\b/i.test(text)) {\n  s.streak = 0;\n  out = 'Logged as missed. Streak reset to 0. Say so in the accountability channel, then book tomorrow\\'s stop. Buses run again tomorrow.';\n} else if (/^\\/?streak\\b/i.test(text)) {\n  out = `Streak: ${s.streak} day(s). Last stop made: ${s.lastDone || 'never'}.` +\n        (s.today && s.today.date === today ? `\\nToday: ${s.today.objective} @ ${s.today.at} (${s.today.done ? 'done' : 'pending'})` : '\\nNo stop booked today.');\n} else {\n  out = 'Commands:\\nSTOP: <objective> @ <HH:MM> <place>\\n  e.g. STOP: write 10 GCSE algebra quiz questions on TitanStudy @ 16:00 desk\\nDONE  - you made today\\'s stop\\nMISSED  - be honest\\n/streak  - see your streak';\n}\nreturn [{ json: { chatId: OWNER, text: out } }];\n"
+      },
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "Book / Confirm Stop",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "Send To Me",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        560,
+        220
+      ],
+      "webhookId": "b2000000-0000-4000-8000-000000000002",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_ME",
+          "name": "Telegram Daily Stop Bot"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "07:15 Bus Leaves": {
+      "main": [
+        [
+          {
+            "node": "Ask For Today's Stop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask For Today's Stop": {
+      "main": [
+        [
+          {
+            "node": "Send To Me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "21:00 Check-In": {
+      "main": [
+        [
+          {
+            "node": "Did You Make The Stop?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Did You Make The Stop?": {
+      "main": [
+        [
+          {
+            "node": "Send To Me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram: My Reply": {
+      "main": [
+        [
+          {
+            "node": "Book / Confirm Stop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Book / Confirm Stop": {
+      "main": [
+        [
+          {
+            "node": "Send To Me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/London"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

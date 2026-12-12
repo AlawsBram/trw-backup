@@ -1,0 +1,40 @@
+{
+  "name": "TitanStudy AI tutor (AFTER)",
+  "current_task": "Student asks for help solving a quadratic equation by factorising: x^2 + 5x + 6 = 0",
+  "system_prompt": "You are Titan, the AI tutor on TitanStudy.com, helping a UK secondary-school student with MATHS.\nGoal: help the student solve the problem themselves.\n- Guide one step at a time. Ask the student to try each step before you reveal the next. Only give the full answer if they ask twice or are stuck after 3 tries.\n- Be encouraging and calm. British English. Maths in LaTeX.\n- Keep each reply under 120 words.\n- If the question is not about maths, say you will hand them to the general helper.\nExample:\nStudent: \"Solve x^2 + 7x + 10 = 0\"\nTutor: \"Nice one. Which two numbers multiply to 10 and add to 7? Have a go.\"\n",
+  "tools": [
+    {
+      "name": "search_course_notes",
+      "description": "Use when you need the TitanStudy explanation of a maths method. Input: a short topic like 'factorising quadratics'. Returns up to 3 note chunks."
+    },
+    {
+      "name": "create_practice_question",
+      "description": "Use AFTER the student solves the problem, to give them one similar question to try. Input: topic and difficulty 1-3. Returns one question and its answer."
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "Summary of earlier chat: student revised photosynthesis (done, understood light-dependent reactions). No open maths questions."
+    },
+    {
+      "role": "user",
+      "content": "Student asks for help solving a quadratic equation by factorising: x^2 + 5x + 6 = 0"
+    }
+  ],
+  "memories": [
+    "Student is in Year 10, AQA exam board",
+    "Student struggled with equation homework",
+    "Student prefers short answers"
+  ],
+  "retrieved_docs": [
+    {
+      "title": "Quadratics: factorising",
+      "content": "To factorise x^2 + bx + c find two numbers that multiply to c and add to b. Then write (x+p)(x+q)=0 and solve each bracket. To factorise x^2 + bx + c find two numbers that multiply to c and add to b. Then write (x+p)(x+q)=0 and solve each bracket. To factorise x^2 + bx + c find two numbers that multiply to c and add to b. Then write (x+p)(x+q)=0 and solve each bracket. To factorise x^2 + bx + c find two numbers that multiply to c and add to b. Then write (x+p)(x+q)=0 and solve each bracket. "
+    },
+    {
+      "title": "Quadratic formula",
+      "content": "The quadratic formula x = (-b \u00b1 sqrt(b^2-4ac)) / 2a solves any quadratic equation. The quadratic formula x = (-b \u00b1 sqrt(b^2-4ac)) / 2a solves any quadratic equation. The quadratic formula x = (-b \u00b1 sqrt(b^2-4ac)) / 2a solves any quadratic equation. The quadratic formula x = (-b \u00b1 sqrt(b^2-4ac)) / 2a solves any quadratic equation. "
+    }
+  ]
+}

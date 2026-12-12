@@ -1,0 +1,13 @@
+{
+  "name": "ai-project-planner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Project Planner: describe a software project -> OpenAI (structured outputs) drafts a roadmap, then milestones and estimated tasks -> interactive timeline + progress tracking in localStorage",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test --test-concurrency=1 tests/planner.test.js tests/openai.test.js tests/server.test.js",
+    "fake-openai": "node tools/fake-openai.js"
+  },
+  "engines": { "node": ">=22" }
+}

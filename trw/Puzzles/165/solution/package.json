@@ -1,0 +1,13 @@
+{
+  "name": "ai-architecture-diagram-generator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Architecture Diagram Generator: describe an app + style + stack -> OpenAI architect (strict JSON schema) -> reviewed architecture model -> compiled Mermaid definition -> live editable diagram, copy/download, localStorage history",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test --test-concurrency=1 tests/arch.test.js tests/openai.test.js tests/server.test.js",
+    "fake-openai": "node tools/fake-openai.js"
+  },
+  "engines": { "node": ">=22" }
+}

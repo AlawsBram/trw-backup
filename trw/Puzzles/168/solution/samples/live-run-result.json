@@ -1,0 +1,272 @@
+{
+  "n8n": "1.123.106",
+  "at": "2026-12-12T02:41:02.892Z",
+  "runs": [
+    {
+      "run": 1,
+      "code": 0,
+      "seconds": 39.5,
+      "searchCalls": 26
+    },
+    {
+      "run": 2,
+      "code": 0,
+      "seconds": 22.1,
+      "searchCalls": 7
+    },
+    {
+      "run": 3,
+      "code": 0,
+      "seconds": 25.4,
+      "searchCalls": 6
+    },
+    {
+      "run": 4,
+      "code": 0,
+      "seconds": 6.9,
+      "searchCalls": 0
+    },
+    {
+      "run": "5a",
+      "code": 0,
+      "seconds": 14.9
+    },
+    {
+      "run": "5b",
+      "code": 0,
+      "seconds": 11.1
+    }
+  ],
+  "results": [
+    {
+      "name": "tested workflow == shipped workflow (except spreadsheet id)",
+      "pass": true
+    },
+    {
+      "name": "n8n import:credentials",
+      "pass": true
+    },
+    {
+      "name": "n8n import:workflow + export round-trip identical",
+      "pass": true,
+      "info": "33 nodes"
+    },
+    {
+      "name": "run 1: n8n execute exit 0",
+      "pass": true,
+      "info": "39.5s, 26 SearchAPI calls"
+    },
+    {
+      "name": "run 2: n8n execute exit 0",
+      "pass": true,
+      "info": "22.1s, 7 SearchAPI calls"
+    },
+    {
+      "name": "run 3: n8n execute exit 0",
+      "pass": true,
+      "info": "25.4s, 6 SearchAPI calls"
+    },
+    {
+      "name": "run 4: n8n execute exit 0",
+      "pass": true,
+      "info": "6.9s, 0 SearchAPI calls"
+    },
+    {
+      "name": "race forced: both executions read the same unclaimed rows",
+      "pass": true
+    },
+    {
+      "name": "run 5: two concurrent executions both exit 0",
+      "pass": true,
+      "info": "14.9s / 11.1s"
+    },
+    {
+      "name": "concurrent runs: each new business searched exactly once (claim + re-read guard)",
+      "pass": true,
+      "info": "Willow Florists:1, Ironbridge Fitness:1, Tidewater Marine:1, Saffron Kitchen:1"
+    },
+    {
+      "name": "concurrent row 19 Willow Florists completed once",
+      "pass": true,
+      "info": "Lucy Hart · lucy@willowflorists.co.uk"
+    },
+    {
+      "name": "concurrent row 20 Ironbridge Fitness completed once",
+      "pass": true,
+      "info": "Owen Price · owen@ironbridgefit.com"
+    },
+    {
+      "name": "concurrent row 21 Tidewater Marine completed once",
+      "pass": true,
+      "info": "Carla Diaz · carla@tidewatermarine.com"
+    },
+    {
+      "name": "concurrent row 22 Saffron Kitchen completed once",
+      "pass": true,
+      "info": "Raj Patel · raj@saffronkitchen.co.uk"
+    },
+    {
+      "name": "both executions claimed, the re-read guard let exactly one keep each row",
+      "pass": true,
+      "info": "final owners: run-20261212-024054-6; 120 sheet writes in run 5"
+    },
+    {
+      "name": "row 2 bright: first result is the receptionist - role scoring picks the owner",
+      "pass": true,
+      "info": "Found - Verified Email · Sarah Okafor · sarah.okafor@brightsmiledental.co.uk"
+    },
+    {
+      "name": "row 3 northwind: top result is a former owner - past roles are rejected",
+      "pass": true,
+      "info": "Found - Verified Email · James Carter · james@northwindplumbing.com"
+    },
+    {
+      "name": "row 4 apex: LinkedIn only has same-name companies in Australia -> fallback (own website + Hunter agree)",
+      "pass": true,
+      "info": "Found - Verified Email · Tom Hughes · tom@apexroofing-manchester.co.uk"
+    },
+    {
+      "name": "row 5 greenleaf: only a junior employee exists anywhere -> no guess, row still closed",
+      "pass": true,
+      "info": "No Decision Maker Found"
+    },
+    {
+      "name": "row 6 harbor: catch-all mail server: accepted only because finder score is high and the address matches the name pattern",
+      "pass": true,
+      "info": "Found - Catch-all Email · Maya Lin · m.lin@harborcoffee.co"
+    },
+    {
+      "name": "row 7 summit: finder returns a shared mailbox (info@) - valid, but not the person",
+      "pass": true,
+      "info": "Found - No Verified Email · Robert Kim"
+    },
+    {
+      "name": "row 8 bluefern: verifier says the address bounces -> never written",
+      "pass": true,
+      "info": "Found - No Verified Email · Olivia Grant"
+    },
+    {
+      "name": "row 9 bright-dup: same domain as row 2 -> closed as duplicate, never searched",
+      "pass": true,
+      "info": "Duplicate"
+    },
+    {
+      "name": "row 10 riverside: every search API call fails -> retried on the next runs, closed after 3 attempts; never blocks other rows",
+      "pass": true,
+      "info": "Search Failed"
+    },
+    {
+      "name": "row 11 oakwood: APIs down during run 1 -> Will Retry; run 2 succeeds",
+      "pass": true,
+      "info": "Found - Verified Email · Ben Ashworth · ben@oakwoodjoinery.co.uk"
+    },
+    {
+      "name": "row 12 done: already complete -> untouched",
+      "pass": true,
+      "info": "Found - Verified Email · Helen Ward · helen@copperkettle.cafe"
+    },
+    {
+      "name": "row 13 locked: locked by another live execution 5 min ago -> skipped",
+      "pass": true,
+      "info": "Processing"
+    },
+    {
+      "name": "row 14 stale: lock from a crashed run 3h ago -> lease expired, reclaimed",
+      "pass": true,
+      "info": "Found - Verified Email · Grace Chen · grace@maplestreetbakery.com"
+    },
+    {
+      "name": "row 15 invalid: no business name",
+      "pass": true,
+      "info": "Invalid Row"
+    },
+    {
+      "name": "row 16 kestrel: two equal co-founders on LinkedIn = ambiguous -> fallback; website + Hunter say Priya is CEO. Finder empty -> Hunter domain-search address verified",
+      "pass": true,
+      "info": "Found - Verified Email · Priya Nair · priya.nair@kestreldesign.io"
+    },
+    {
+      "name": "row 17 lumen: rules alone would accept (no Location field) - the Claude cross-check vetoes it",
+      "pass": true,
+      "info": "No Decision Maker Found"
+    },
+    {
+      "name": "row 18 corner: no website -> person found but no email is guessed",
+      "pass": true,
+      "info": "Found - No Verified Email · Emma Doyle"
+    },
+    {
+      "name": "done / duplicate / locked rows never searched",
+      "pass": true,
+      "info": "Copper Kettle, Bright Smile Ltd, Pinewood: 0 calls"
+    },
+    {
+      "name": "every successful business searched exactly once across 4 runs (no repeat processing)",
+      "pass": true,
+      "info": "primary query count = 1 for each"
+    },
+    {
+      "name": "run 4 makes zero search/API calls (everything closed or locked)",
+      "pass": true
+    },
+    {
+      "name": "failing business retried on runs 1-3 then closed",
+      "pass": true,
+      "info": "after run1: Search Failed - Will Retry (attempt 1), run2: Search Failed - Will Retry, run3: Search Failed"
+    },
+    {
+      "name": "failures never stopped the loop: run 1 finished all other rows",
+      "pass": true,
+      "info": "every non-failing row Done=Yes after run 1"
+    },
+    {
+      "name": "no row left stuck in Processing",
+      "pass": true
+    },
+    {
+      "name": "every written email is on the business domain",
+      "pass": true,
+      "info": "sarah.okafor@brightsmiledental.co.uk, james@northwindplumbing.com, tom@apexroofing-manchester.co.uk, m.lin@harborcoffee.co, ben@oakwoodjoinery.co.uk, helen@copperkettle.cafe, grace@maplestreetbakery.com, priya.nair@kestreldesign.io, lucy@willowflorists.co.uk, owen@ironbridgefit.com, carla@tidewatermarine.com, raj@saffronkitchen.co.uk"
+    },
+    {
+      "name": "header row unchanged, no columns added",
+      "pass": true
+    },
+    {
+      "name": "no row count change (updates in place, nothing appended)",
+      "pass": true
+    },
+    {
+      "name": "Claude called with claude-opus-5-5 + json_schema + enum-limited choice",
+      "pass": true,
+      "info": "15 calls"
+    },
+    {
+      "name": "no network errors at the mock",
+      "pass": true,
+      "info": "[]"
+    },
+    {
+      "name": "no unexpected outbound requests",
+      "pass": true,
+      "info": "[]"
+    },
+    {
+      "name": "Google service-account JWT verified by the mock token endpoint",
+      "pass": true,
+      "info": "97 token exchanges"
+    }
+  ],
+  "netErrors": [],
+  "calls": {
+    "oauth2.googleapis.com/token": 97,
+    "sheets.googleapis.com/v4/spreadsheets/1LeadFinderTestSheet0000000000000000000000": 36,
+    "sheets.googleapis.com/v4/spreadsheets/1LeadFinderTestSheet0000000000000000000000/values/'Businesses'": 36,
+    "sheets.googleapis.com/v4/spreadsheets/1LeadFinderTestSheet0000000000000000000000/values:batchUpdate": 25,
+    "www.searchapi.io/api/v1/search": 43,
+    "api.anthropic.com/v1/messages": 15,
+    "api.hunter.io/v2/email-finder": 14,
+    "api.hunter.io/v2/email-verifier": 13,
+    "api.hunter.io/v2/domain-search": 15
+  }
+}

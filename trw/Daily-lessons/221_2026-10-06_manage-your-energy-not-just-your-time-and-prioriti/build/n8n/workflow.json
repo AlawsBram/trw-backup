@@ -1,0 +1,252 @@
+{
+  "name": "Quiet Hours Alert Router",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Any Workflow Failed",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "quiet-hours-alert",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Alert In",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "webhookId": "5f0b6a8e-221a-4c3e-9e7d-3c0a1e221001"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== EDIT THESE =====\nconst WORK_START = 9;    // 09:00\nconst WORK_END = 19;     // 19:00\nconst WORK_DAYS = [1, 2, 3, 4, 5, 6]; // 1=Mon ... 7=Sun\nconst URGENT_WORDS = ['site down', 'payment', 'stripe', 'login', 'database', 'funds', 'critical'];\n// ======================\n\nconst now = $now; // Luxon DateTime in the workflow's timezone\nconst inWorkHours = WORK_DAYS.includes(now.weekday) && now.hour >= WORK_START && now.hour < WORK_END;\n\nreturn $input.all().map(item => {\n  const j = item.json;\n  let source, message, level;\n  if (j.execution && j.workflow) {\n    // Came from the Error Trigger (another workflow failed)\n    source = `[n8n error] ${j.workflow.name || 'workflow'}`;\n    message = `${(j.execution.error && j.execution.error.message) || 'Unknown error'} (node: ${j.execution.lastNodeExecuted || '?'})` +\n      (j.execution.url ? `\\n${j.execution.url}` : '');\n    level = 'warning';\n  } else {\n    // Came from the webhook\n    const b = j.body || j;\n    source = String(b.source || 'unknown');\n    message = String(b.message || JSON.stringify(b));\n    level = String(b.level || 'info').toLowerCase();\n  }\n  const text = `${source} ${message}`.toLowerCase();\n  const urgent = level === 'critical' || URGENT_WORDS.some(w => text.includes(w));\n  return { json: {\n    source, message, level, urgent, inWorkHours,\n    route: (urgent || inWorkHours) ? 'now' : 'queue',\n    at: now.toFormat('ccc HH:mm'),\n  } };\n});"
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Classify Urgency",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.route }}",
+              "rightValue": "now",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Send Now?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        480,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.urgent ? '🚨 URGENT' : '🔔 Work-hours alert' }}\n{{ $json.source }}\n{{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Ping Me Now",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $getWorkflowStaticData('global');\ndata.queue = data.queue || [];\nfor (const item of $input.all()) {\n  const { source, message, level, at } = item.json;\n  data.queue.push({ source, message, level, at });\n}\n// Note: static data is only saved in production (active) executions, not manual test runs.\nreturn [{ json: { queued: data.queue.length } }];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "Queue For Morning",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 8 * * *"
+            }
+          ]
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "Every Morning 08:30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $getWorkflowStaticData('global');\nconst queue = data.queue || [];\nif (queue.length === 0) return []; // nothing waited overnight -> send nothing\nconst lines = queue.map((q, i) => `${i + 1}. [${q.at}] ${q.source}: ${q.message}`);\ndata.queue = [];\nreturn [{ json: { text: `☀️ Morning digest - ${queue.length} item(s) that waited for you:\\n\\n${lines.join('\\n\\n')}` } }];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000008",
+      "name": "Build Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000009",
+      "name": "Send Morning Digest",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Quiet Hours Alert Router\nUrgent alerts → Telegram now. Everything else outside work hours → one digest at 08:30.\n1. Add Telegram credential + chat ID to both Telegram nodes.\n2. Edit hours/keywords in **Classify Urgency**.\n3. Set workflow timezone, Save, Activate.\n4. In other workflows: Settings → Error workflow → this one.",
+        "height": 220,
+        "width": 420
+      },
+      "id": "a1000000-0000-4000-8000-00000000000a",
+      "name": "README",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -260
+      ]
+    }
+  ],
+  "connections": {
+    "Any Workflow Failed": {
+      "main": [
+        [
+          {
+            "node": "Classify Urgency",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert In": {
+      "main": [
+        [
+          {
+            "node": "Classify Urgency",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Urgency": {
+      "main": [
+        [
+          {
+            "node": "Send Now?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Now?": {
+      "main": [
+        [
+          {
+            "node": "Ping Me Now",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Queue For Morning",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every Morning 08:30": {
+      "main": [
+        [
+          {
+            "node": "Build Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Digest": {
+      "main": [
+        [
+          {
+            "node": "Send Morning Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

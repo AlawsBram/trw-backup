@@ -1,0 +1,13 @@
+{
+  "name": "find-people-lead-finder",
+  "version": "1.0.0",
+  "private": true,
+  "description": "n8n workflow: Google Sheets businesses -> verified decision maker -> verified business email, written back to the same row",
+  "license": "MIT",
+  "scripts": {
+    "build": "node tools/build-workflow.js",
+    "test": "node --test tests/logic.test.js tests/workflow.test.js",
+    "test:live": "node tools/live-run.js"
+  },
+  "engines": { "node": ">=22" }
+}

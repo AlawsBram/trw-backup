@@ -1,0 +1,7 @@
+{
+  "from_agent": "researcher",
+  "to_agent": "analyst",
+  "task": "Will the Fed cut rates at the next meeting?",
+  "summary": "Searched the news. Sentiment looks bullish for a cut, most sources agree. Probably YES.",
+  "status": "done"
+}

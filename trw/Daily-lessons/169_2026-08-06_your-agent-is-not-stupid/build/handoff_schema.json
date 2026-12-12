@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Agent handoff envelope (the 'baton')",
+  "description": "What one agent MUST pass to the next. Used by main.py. Designed for the Polymarket research pipeline: Researcher -> Analyst -> Decider.",
+  "type": "object",
+  "required": ["from_agent", "to_agent", "task", "findings", "tool_results", "errors", "paths_tried", "open_questions", "status"],
+  "properties": {
+    "from_agent": {"type": "string", "description": "e.g. 'researcher'"},
+    "to_agent": {"type": "string", "description": "e.g. 'analyst'"},
+    "task": {"type": "string", "description": "The exact question being worked on, copied, not paraphrased."},
+    "market": {
+      "type": "object",
+      "description": "Polymarket market being researched.",
+      "properties": {
+        "slug": {"type": "string"},
+        "question": {"type": "string"},
+        "yes_price": {"type": "number"},
+        "fetched_at": {"type": "string", "description": "ISO timestamp"}
+      }
+    },
+    "summary": {"type": "string", "description": "Optional short human summary. NEVER the only thing passed."},
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["claim", "evidence", "confidence"],
+        "properties": {
+          "claim": {"type": "string"},
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["source", "raw"],
+              "properties": {
+                "source": {"type": "string", "description": "URL or tool name"},
+                "raw": {"type": "string", "description": "The actual quote / number, not a paraphrase"},
+                "published_at": {"type": "string"}
+              }
+            }
+          },
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+        }
+      }
+    },
+    "tool_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["tool", "input", "output", "ok"],
+        "properties": {
+          "tool": {"type": "string"},
+          "input": {},
+          "output": {"description": "Raw output or a trimmed excerpt with the important parts kept"},
+          "ok": {"type": "boolean"}
+        }
+      }
+    },
+    "errors": {"type": "array", "items": {"type": "string"}, "description": "Every error hit, even if worked around."},
+    "paths_tried": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "result"],
+        "properties": {"path": {"type": "string"}, "result": {"type": "string"}}
+      }
+    },
+    "open_questions": {"type": "array", "items": {"type": "string"}, "description": "What is still uncertain."},
+    "status": {"enum": ["done", "partial", "failed"]},
+    "next_suggested_paths": {"type": "array", "items": {"type": "string"}, "description": "Plan B routes if status is partial/failed."}
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "ai-ui-generator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI UI Generator: describe a page/component + framework (React, Next.js, HTML/CSS, Tailwind) + design style -> OpenAI frontend engineer (strict JSON schema) -> code review -> sandboxed live preview -> reviewed export; localStorage history",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test --test-concurrency=1 tests/ui.test.js tests/openai.test.js tests/server.test.js",
+    "fake-openai": "node tools/fake-openai.js"
+  },
+  "engines": { "node": ">=22" }
+}

@@ -1,0 +1,68 @@
+{
+  "name": "Predator Instincts - Outreach Reply Strike Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            { "mode": "everyMinute" }
+          ]
+        },
+        "simple": true,
+        "filters": {
+          "q": "in:inbox -from:me subject:(Re:) newer_than:2d",
+          "readStatus": "unread"
+        },
+        "options": {}
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000001",
+      "name": "Gmail Trigger - new outreach reply",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300],
+      "credentials": {
+        "gmailOAuth2": { "id": "REPLACE_ME", "name": "Gmail account" }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Build a 'strike brief' so you can reply in minutes, already prepared.\nconst from = $json.From || $json.from || '';\nconst subject = $json.Subject || $json.subject || '(no subject)';\nconst snippet = $json.snippet || '';\n\n// Pull the email address and domain out of \"Name <name@company.com>\"\nconst emailMatch = from.match(/[\\w.+-]+@([\\w-]+\\.[\\w.-]+)/);\nconst email = emailMatch ? emailMatch[0] : from;\nconst domain = emailMatch ? emailMatch[1].toLowerCase() : '';\n\nconst freeMail = ['gmail.com','yahoo.com','hotmail.com','outlook.com','icloud.com','aol.com','proton.me','protonmail.com','live.com'];\nconst isFree = freeMail.includes(domain);\nconst company = isFree ? '' : domain;\n\nconst q = encodeURIComponent(company || from);\nconst links = company ? [\n  `Website: https://${company}`,\n  `Google: https://www.google.com/search?q=${q}`,\n  `Reviews: https://www.google.com/search?q=${q}+reviews`,\n  `LinkedIn: https://www.linkedin.com/search/results/all/?keywords=${q}`\n] : [\n  `Google the sender: https://www.google.com/search?q=${q}`\n];\n\n// Simple intent guess so you know how hard to strike\nconst text = (subject + ' ' + snippet).toLowerCase();\nlet heat = 'WARM';\nif (/(call|book|meet|price|pricing|cost|interested|when can|calendar|zoom|let's talk|lets talk)/.test(text)) heat = 'HOT';\nif (/(not interested|unsubscribe|remove me|stop|no thanks)/.test(text)) heat = 'COLD';\n\nconst message = [\n  `🐆 GAZELLE IN RANGE - ${heat}`,\n  `From: ${from}`,\n  `Subject: ${subject}`,\n  `They said: \"${snippet.slice(0, 300)}\"`,\n  '',\n  'Research in 5 min:',\n  ...links,\n  '',\n  heat === 'COLD'\n    ? 'Action: thank them, remove from list, move on.'\n    : 'Action: reply within 15 min. Use strike-kit.md reply template + fill the 5-min research card BEFORE the call.'\n].join('\\n');\n\nreturn { json: { heat, from, email, company, subject, snippet, threadId: $json.threadId, message } };"
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000002",
+      "name": "Code - build strike brief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "chatId": "REPLACE_WITH_YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "a1f0c001-0000-4000-8000-000000000003",
+      "name": "Telegram - ping my phone",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [720, 300],
+      "credentials": {
+        "telegramApi": { "id": "REPLACE_ME", "name": "Telegram account" }
+      }
+    }
+  ],
+  "connections": {
+    "Gmail Trigger - new outreach reply": {
+      "main": [[{ "node": "Code - build strike brief", "type": "main", "index": 0 }]]
+    },
+    "Code - build strike brief": {
+      "main": [[{ "node": "Telegram - ping my phone", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "pinData": {},
+  "tags": []
+}

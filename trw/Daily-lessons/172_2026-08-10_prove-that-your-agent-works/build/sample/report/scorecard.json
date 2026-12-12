@@ -1,0 +1,15 @@
+{
+  "runs": 12,
+  "qualification_accuracy": 91.7,
+  "company_accuracy": 100.0,
+  "decision_maker_accuracy": 87.5,
+  "false_positive_rate": 25.0,
+  "duplicate_write_rate": 8.3,
+  "wasted_step_rate": 8.9,
+  "human_correction_rate": 25.0,
+  "full_success_rate": 75.0,
+  "avg_steps_per_run": 3.8,
+  "total_cost_usd": 1.68,
+  "cost_per_successful_lead": 0.28,
+  "successful_qualified_leads": 6
+}

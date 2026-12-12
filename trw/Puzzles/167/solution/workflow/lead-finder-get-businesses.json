@@ -1,0 +1,1798 @@
+{
+  "name": "Lead Finder - Get Businesses (Google Places -> Google Sheets)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b14308c6-8072-43f0-a4b4-54f6995be696",
+      "name": "Run Manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c74c1e98-d8a8-4b5e-adac-0b025c735fa2",
+              "name": "businessType",
+              "value": "dentist",
+              "type": "string"
+            },
+            {
+              "id": "aec24eb3-e059-4fe3-a3fd-f5b1f758f468",
+              "name": "location",
+              "value": "Leeds, UK",
+              "type": "string"
+            },
+            {
+              "id": "5e4188f1-36d7-4efc-a687-bdbcd721024c",
+              "name": "radiusKm",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "49630549-1d8d-466e-a646-bfd0bbcd5800",
+              "name": "maxResults",
+              "value": 25,
+              "type": "number"
+            },
+            {
+              "id": "dac33124-240f-4c6e-ac41-a5797c94ef49",
+              "name": "includeClosed",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "03009bc5-4047-49b2-acf8-4dde1c920fb0",
+              "name": "languageCode",
+              "value": "en",
+              "type": "string"
+            },
+            {
+              "id": "70a38321-3d79-4714-a329-9ae8fd38b087",
+              "name": "regionCode",
+              "value": "gb",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f817984b-e769-4eef-a677-d92be0ba0236",
+      "name": "Search Settings (edit me)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        250,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Lead Finder - Get Businesses",
+        "formDescription": "Find businesses on Google Maps around a location. Results are saved to Google Sheets: businesses with a website and businesses without one go to separate tabs.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Business type",
+              "placeholder": "e.g. dentist, plumber, coffee shop",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Location",
+              "placeholder": "e.g. Leeds, UK or 10 Downing St, London",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Search radius (km)",
+              "fieldType": "number",
+              "placeholder": "5",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Number of results",
+              "fieldType": "number",
+              "placeholder": "50 (max 500)",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Include closed businesses",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "No"
+                  },
+                  {
+                    "option": "Yes"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "options": {
+          "path": "lead-finder-get-businesses",
+          "formSubmittedText": "Search started. Results will appear in the With Website / No Website tabs within a minute."
+        }
+      },
+      "id": "38b95444-0e05-41a1-a449-887b406d9371",
+      "name": "Search Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        220
+      ],
+      "webhookId": "75d937b7-166a-41df-a8a3-a82acf6c7349"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ---- inlined from lib/getbusinesses.js (edit the library and rebuild, not this node) ----\nconst GB_LIMITS = { minRadiusKm: 0.1, maxRadiusKm: 50, maxResults: 500, perQueryCap: 60, pageSize: 20, maxTilesPerSide: 4, maxPagesPerTile: 3 };\nfunction gbClean(v) { return v == null ? '' : String(v).replace(/[\\u0000-\\u001f\\u007f]/g, ' ').replace(/\\s+/g, ' ').trim(); }\nfunction gbPick(raw, names) {\n  const norm = (k) => String(k).toLowerCase().replace(/[^a-z0-9]/g, '');\n  const want = names.map(norm);\n  for (const w of want) for (const k of Object.keys(raw || {})) if (norm(k) === w && raw[k] !== undefined && raw[k] !== null && gbClean(raw[k]) !== '') return raw[k];\n  return undefined;\n}\nfunction gbNumber(v) {\n  if (typeof v === 'number') return Number.isFinite(v) ? v : NaN;\n  const m = gbClean(v).replace(/,(?=\\d{3}\\b)/g, '').match(/-?\\d+(?:\\.\\d+)?/);\n  return m ? Number(m[0]) : NaN;\n}\n\nfunction gbRadiusKm(v) {\n  if (typeof v === 'number') return Number.isFinite(v) ? v : NaN;\n  const s = gbClean(v).toLowerCase();\n  const n = gbNumber(s);\n  if (!Number.isFinite(n)) return NaN;\n  if (/\\d\\s*(mi|mile|miles)\\b/.test(s)) return n * 1.609344;\n  if (/\\d\\s*(m|meter|meters|metre|metres)\\b/.test(s)) return n / 1000;\n  return n;\n}\nfunction gbYes(v) { return v === true || /^(yes|y|true|1|on|include)$/i.test(gbClean(v)); }\n\nfunction gbReadInput(raw) {\n  const errors = []; const notes = [];\n  const businessType = gbClean(gbPick(raw, ['businessType', 'Business type', 'business_type', 'query', 'keyword'])).slice(0, 120);\n  const location = gbClean(gbPick(raw, ['location', 'Location', 'city', 'area'])).slice(0, 200);\n  const radiusRaw = gbPick(raw, ['radiusKm', 'Search radius (km)', 'Search radius', 'radius']);\n  const resultsRaw = gbPick(raw, ['maxResults', 'Number of results', 'results', 'limit']);\n  let radiusKm = gbRadiusKm(radiusRaw);\n  let maxResults = gbNumber(resultsRaw);\n  if (!businessType) errors.push('Business type is required (e.g. \"dentist\").');\n  if (!location) errors.push('Location is required (e.g. \"Leeds, UK\").');\n  if (radiusRaw === undefined) errors.push('Search radius is required (km).');\n  else if (!Number.isFinite(radiusKm) || radiusKm <= 0) errors.push(`Search radius \"${gbClean(radiusRaw)}\" is not a positive distance.`);\n  else if (radiusKm < GB_LIMITS.minRadiusKm) { notes.push(`radius raised to ${GB_LIMITS.minRadiusKm} km`); radiusKm = GB_LIMITS.minRadiusKm; }\n  else if (radiusKm > GB_LIMITS.maxRadiusKm) { notes.push(`radius capped at ${GB_LIMITS.maxRadiusKm} km`); radiusKm = GB_LIMITS.maxRadiusKm; }\n  if (resultsRaw === undefined) maxResults = 60;\n  else if (!Number.isFinite(maxResults) || maxResults < 1) errors.push(`Number of results \"${gbClean(resultsRaw)}\" must be at least 1.`);\n  if (Number.isFinite(maxResults)) {\n    maxResults = Math.floor(maxResults);\n    if (maxResults > GB_LIMITS.maxResults) { notes.push(`results capped at ${GB_LIMITS.maxResults}`); maxResults = GB_LIMITS.maxResults; }\n  }\n  const includeClosed = gbYes(gbPick(raw, ['includeClosed', 'Include closed businesses', 'Include permanently closed']));\n  const languageCode = gbClean(gbPick(raw, ['languageCode', 'language'])) || 'en';\n  const regionCode = gbClean(gbPick(raw, ['regionCode', 'region'])).toLowerCase();\n  return { ok: !errors.length, errors, notes, search: { businessType, location, radiusKm: Math.round(radiusKm * 1000) / 1000, maxResults, includeClosed, languageCode, regionCode } };\n}\n\n// ---- node logic ----\nconst v = gbReadInput($input.first().json);\nif (!v.ok) throw new Error('Invalid search: ' + v.errors.join(' '));\nconst runId = 'run-' + $now.toUTC().toFormat(\"yyyyMMdd'T'HHmmss\") + '-' + $execution.id;\nreturn [{ json: { runId, startedAt: $now.toUTC().toISO(), search: v.search, notes: v.notes } }];\n"
+      },
+      "id": "baae8600-36de-4c52-ada2-a4b95ce4f2d3",
+      "name": "Validate Search Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://maps.googleapis.com/maps/api/geocode/json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "address",
+              "value": "={{ $json.search.location }}"
+            },
+            {
+              "name": "language",
+              "value": "={{ $json.search.languageCode }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "5ff8d97e-bad1-4df9-a951-3ffb8e02a147",
+      "name": "Geocode Location (Google)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        750,
+        110
+      ],
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "gbGeocodeKey0001",
+          "name": "Google Maps API key (query: key)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ---- inlined from lib/getbusinesses.js (edit the library and rebuild, not this node) ----\nconst GB_LIMITS = { minRadiusKm: 0.1, maxRadiusKm: 50, maxResults: 500, perQueryCap: 60, pageSize: 20, maxTilesPerSide: 4, maxPagesPerTile: 3 };\nfunction gbClean(v) { return v == null ? '' : String(v).replace(/[\\u0000-\\u001f\\u007f]/g, ' ').replace(/\\s+/g, ' ').trim(); }\nfunction gbGeocode(resp, location) {\n  if (!resp || typeof resp !== 'object') return { ok: false, error: 'Geocoding returned no data' };\n  if (resp.error && !resp.status) return { ok: false, error: 'Geocoding request failed: ' + gbClean(resp.error.message || resp.error.description || JSON.stringify(resp.error)).slice(0, 300) };\n  if (resp.status === 'ZERO_RESULTS' || (resp.status === 'OK' && !(resp.results || []).length)) return { ok: false, error: `Location \"${location}\" was not found by Google Geocoding` };\n  if (resp.status !== 'OK') return { ok: false, error: `Geocoding failed: ${resp.status}${resp.error_message ? ' - ' + gbClean(resp.error_message) : ''}` };\n  const r = resp.results[0]; const g = (r.geometry || {}).location || {};\n  if (!Number.isFinite(g.lat) || !Number.isFinite(g.lng)) return { ok: false, error: 'Geocoding result has no coordinates' };\n  const notes = [];\n  if (r.partial_match) notes.push(`partial match: \"${location}\" -> ${r.formatted_address}`);\n  if (resp.results.length > 1) notes.push(`${resp.results.length} matches, used the first: ${r.formatted_address}`);\n  return { ok: true, lat: g.lat, lng: g.lng, address: gbClean(r.formatted_address), placeId: r.place_id || '', notes };\n}\nfunction gbHaversineKm(a, b) {\n  const R = 6371.0088; const rad = Math.PI / 180;\n  const dLat = (b.lat - a.lat) * rad; const dLng = (b.lng - a.lng) * rad;\n  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;\n  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));\n}\n\nfunction gbBox(center, radiusKm) {\n  const kmPerDeg = 6371.0088 * Math.PI / 180;   // same sphere as gbHaversineKm, so the square exactly circumscribes the circle\n  const dLat = radiusKm / kmPerDeg;\n  const dLng = radiusKm / (kmPerDeg * Math.max(0.01, Math.cos(center.lat * Math.PI / 180)));\n  return { south: Math.max(-90, center.lat - dLat), north: Math.min(90, center.lat + dLat), west: center.lng - dLng, east: center.lng + dLng };\n}\n\nfunction gbPlanTiles(search, center) {\n  const want = Math.ceil(search.maxResults * 1.5);\n  let side = 1;\n  while (side * side * GB_LIMITS.perQueryCap < want && side < GB_LIMITS.maxTilesPerSide) side++;\n  const box = gbBox(center, search.radiusKm);\n  const h = (box.north - box.south) / side; const w = (box.east - box.west) / side; const pad = 0.01;\n  const cells = [];\n  for (let i = 0; i < side; i++) for (let j = 0; j < side; j++) {\n    const c = { south: box.south + i * h - h * pad, north: box.south + (i + 1) * h + h * pad, west: box.west + j * w - w * pad, east: box.west + (j + 1) * w + w * pad };\n    const near = { lat: Math.min(Math.max(center.lat, c.south), c.north), lng: Math.min(Math.max(center.lng, c.west), c.east) };\n    if (gbHaversineKm(center, near) <= search.radiusKm) cells.push(c);\n  }\n  const perTile = Math.min(GB_LIMITS.perQueryCap, Math.ceil(want / cells.length));\n  // one spare page per tile: a page costs one request, coming back short costs a re-run\n  const maxPages = Math.max(1, Math.min(GB_LIMITS.maxPagesPerTile, Math.ceil(perTile / GB_LIMITS.pageSize) + 1));\n  const r7 = (n) => Math.round(n * 1e7) / 1e7;\n  return cells.map((c, k) => {\n    const body = { textQuery: search.businessType, pageSize: GB_LIMITS.pageSize, languageCode: search.languageCode || 'en',\n      locationRestriction: { rectangle: { low: { latitude: r7(c.south), longitude: r7(c.west) }, high: { latitude: r7(c.north), longitude: r7(c.east) } } } };\n    if (search.regionCode) body.regionCode = search.regionCode;\n    return { tile: k + 1, tiles: cells.length, grid: side + 'x' + side, maxPages, body };\n  });\n}\n\nfunction gbRunRow(o) {\n  const s = o.stats || {}; const q = o.search || {}; const c = o.center || {};\n  const notes = [].concat(o.notes || []);\n  if (s.morePossible && s.saved < q.maxResults) notes.push('Google had more results than were fetched: raise \"Number of results\" or narrow the radius');\n  else if (o.ok && s.saved < q.maxResults) notes.push(`only ${s.saved} matching businesses inside ${q.radiusKm} km`);\n  const v = (x) => (x === undefined || x === null || Number.isNaN(x) ? '' : x);\n  return {\n    'Run ID': o.runId || '', 'Started At': o.startedAt || '', 'Business Type': q.businessType || '', 'Location': q.location || '',\n    'Resolved Address': c.address || '', 'Latitude': v(c.lat), 'Longitude': v(c.lng), 'Radius (km)': v(q.radiusKm), 'Results Requested': v(q.maxResults),\n    'Tiles': v(s.tiles), 'Pages Fetched': v(s.pages), 'Places Returned': v(s.returned), 'Duplicates Removed': v(s.duplicates), 'Outside Radius': v(s.outside),\n    'Closed Skipped': v(s.closed), 'Over Limit': v(s.overLimit), 'Saved': v(s.saved), 'With Website': v(s.withWebsite), 'No Website': v(s.noWebsite),\n    'Status': o.ok ? 'Completed' : 'Failed', 'Notes': (o.ok ? '' : (o.error || 'failed') + (notes.length ? ' | ' : '')) + notes.join('; '),\n  };\n}\n\n// ---- node logic ----\nconst ctx = $('Validate Search Input').first().json;\nconst g = gbGeocode($input.first().json, ctx.search.location);\nconst out = Object.assign({}, ctx, { ok: g.ok, notes: ctx.notes.concat(g.notes || []) });\nif (g.ok) {\n  out.center = { lat: g.lat, lng: g.lng, address: g.address };\n  out.tiles = gbPlanTiles(ctx.search, out.center);   // the coordinates + radius drive every Places request\n} else {\n  out.runRow = gbRunRow({ ok: false, error: g.error, runId: ctx.runId, startedAt: ctx.startedAt, search: ctx.search, notes: out.notes });\n}\nreturn [{ json: out }];\n"
+      },
+      "id": "1b524e23-fd69-4606-a987-23c7087de86c",
+      "name": "Read Coordinates",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "369379dc-06a9-40e9-a122-11e331530ec9",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "cbe7e59b-1267-4cb8-a954-06985332f61c",
+      "name": "Location Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1250,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ---- inlined from lib/getbusinesses.js (edit the library and rebuild, not this node) ----\n// ---- node logic ----\nreturn $json.tiles.map((t) => ({ json: t }));\n"
+      },
+      "id": "4112202b-d731-4176-ae1a-8e8689b68489",
+      "name": "One Request Per Search Tile",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1500,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://places.googleapis.com/v1/places:searchText",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Goog-FieldMask",
+              "value": "places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.internationalPhoneNumber,places.websiteUri,places.rating,places.userRatingCount,places.businessStatus,places.location,places.primaryType,places.primaryTypeDisplayName,places.googleMapsUri,nextPageToken"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 30000,
+          "pagination": {
+            "pagination": {
+              "paginationMode": "updateAParameterInEachRequest",
+              "parameters": {
+                "parameters": [
+                  {
+                    "type": "body",
+                    "name": "pageToken",
+                    "value": "={{ $response.body.nextPageToken }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ !$response.body.nextPageToken }}",
+              "limitPagesFetched": true,
+              "maxRequests": "={{ $json.maxPages }}",
+              "requestInterval": 300
+            }
+          }
+        }
+      },
+      "id": "f704a503-5663-4a80-aa39-be10a7ac3493",
+      "name": "Search Google Places (paginated)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1750,
+        220
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "gbPlacesKey00001",
+          "name": "Google Places API key (header: X-Goog-Api-Key)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ---- inlined from lib/getbusinesses.js (edit the library and rebuild, not this node) ----\nconst GB_PROFILE_HOSTS = ['facebook.com', 'fb.com', 'fb.me', 'instagram.com', 'linktr.ee', 'linkin.bio', 'beacons.ai', 'twitter.com', 'x.com', 'tiktok.com',\n  'linkedin.com', 'youtube.com', 'pinterest.com', 'yelp.com', 'yelp.co.uk', 'yell.com', 'tripadvisor.com', 'tripadvisor.co.uk', 'checkatrade.com',\n  'trustpilot.com', 'business.site', 'g.page', 'goo.gl', 'maps.app.goo.gl', 'google.com', 'wa.me', 'whatsapp.com', 'booksy.com', 'treatwell.co.uk', 'fresha.com'];\nconst GB_TRACKING = /^(utm_[a-z]+|gclid|fbclid|msclkid|y_source|hl|cid)$/i;\nfunction gbClean(v) { return v == null ? '' : String(v).replace(/[\\u0000-\\u001f\\u007f]/g, ' ').replace(/\\s+/g, ' ').trim(); }\nfunction gbHaversineKm(a, b) {\n  const R = 6371.0088; const rad = Math.PI / 180;\n  const dLat = (b.lat - a.lat) * rad; const dLng = (b.lng - a.lng) * rad;\n  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;\n  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));\n}\n\nfunction gbWebsite(uri) {\n  const raw = gbClean(uri);\n  if (!raw) return { website: '', domain: '', type: 'None', has: false };\n  if (!/^[a-z][a-z0-9+.-]*:\\/\\//i.test(raw) && /^[a-z][a-z0-9+.-]*:(?!\\d)/i.test(raw)) return { website: raw, domain: '', type: 'Invalid URL', has: false }; // mailto:, tel:\n  const withScheme = /^[a-z][a-z0-9+.-]*:\\/\\//i.test(raw) ? raw : 'https://' + raw;\n  const m = withScheme.match(/^([a-z][a-z0-9+.-]*):\\/\\/([^/?#\\s]*)([^?#\\s]*)(\\?[^#\\s]*)?(#\\S*)?$/i);\n  const invalid = { website: raw, domain: '', type: 'Invalid URL', has: false };\n  if (!m || !/^https?$/i.test(m[1])) return invalid;\n  const authority = m[2].replace(/^.*@/, '');\n  const hp = authority.match(/^([^:]+)(?::(\\d+))?$/);\n  if (!hp) return invalid;\n  const host = hp[1].toLowerCase().replace(/\\.$/, '');\n  if (!/^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z][a-z0-9-]{1,62}$/.test(host)) return invalid;\n  const port = hp[2] && !((/^https$/i.test(m[1]) && hp[2] === '443') || (/^http$/i.test(m[1]) && hp[2] === '80')) ? ':' + hp[2] : '';\n  const query = (m[4] || '').slice(1).split('&').filter((kv) => kv && !GB_TRACKING.test(decodeURIComponent(kv.split('=')[0] || ''))).join('&');\n  const pathPart = m[3] === '/' ? '' : m[3].replace(/\\/+$/, '');\n  const website = m[1].toLowerCase() + '://' + host + port + pathPart + (query ? '?' + query : '');\n  const domain = host.replace(/^www\\d?\\./, '');\n  const profile = GB_PROFILE_HOSTS.some((p) => domain === p || domain.endsWith('.' + p));\n  return profile ? { website, domain, type: 'Social / directory profile', has: false } : { website, domain, type: 'Own website', has: true };\n}\nfunction gbStatus(s) {\n  return ({ OPERATIONAL: 'Operational', CLOSED_TEMPORARILY: 'Temporarily closed', CLOSED_PERMANENTLY: 'Permanently closed' })[s] || (s ? gbClean(s) : 'Unknown');\n}\nfunction gbTitle(t) { return gbClean(String(t || '').replace(/_/g, ' ')).replace(/\\b\\w/g, (c) => c.toUpperCase()); }\n\nfunction gbNormalize(place, center, search, runId, now) {\n  const id = gbClean(place.id || String(place.name || '').replace(/^places\\//, ''));\n  const loc = place.location || {};\n  const lat = Number(loc.latitude); const lng = Number(loc.longitude);\n  const hasLoc = Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0);\n  const distanceKm = hasLoc ? gbHaversineKm(center, { lat, lng }) : NaN;\n  const web = gbWebsite(place.websiteUri);\n  const rating = typeof place.rating === 'number' && Number.isFinite(place.rating) ? Math.round(place.rating * 10) / 10 : '';\n  const reviews = Number.isInteger(place.userRatingCount) ? place.userRatingCount : '';\n  const category = gbClean((place.primaryTypeDisplayName || {}).text) || gbTitle(place.primaryType || (place.types || [])[0] || '');\n  const row = {\n    'Place ID': id,\n    'Business Name': gbClean((place.displayName || {}).text || place.displayName),\n    'Address': gbClean(place.formattedAddress || place.shortFormattedAddress),\n    'Phone': gbClean(place.nationalPhoneNumber),\n    'International Phone': gbClean(place.internationalPhoneNumber),\n    'Website': web.website,\n    'Website Domain': web.domain,\n    'Website Type': web.type,\n    'Has Website': web.has ? 'Yes' : 'No',\n    'Rating': rating,\n    'Review Count': reviews,\n    'Business Status': gbStatus(place.businessStatus),\n    'Latitude': hasLoc ? Math.round(lat * 1e7) / 1e7 : '',\n    'Longitude': hasLoc ? Math.round(lng * 1e7) / 1e7 : '',\n    'Distance (km)': hasLoc ? Math.round(distanceKm * 100) / 100 : '',\n    'Category': category,\n    'Google Maps URL': gbClean(place.googleMapsUri) || (id ? 'https://www.google.com/maps/place/?q=place_id:' + id : ''),\n    'Search Query': search.businessType,\n    'Search Location': search.location,\n    'Run ID': runId,\n    'Last Seen': now,\n  };\n  return { id, row, distanceKm, hasLoc, closed: place.businessStatus === 'CLOSED_PERMANENTLY' };\n}\nfunction gbPageError(page) {\n  if (!page || typeof page !== 'object') return 'empty response';\n  const e = page.error;\n  if (!e) return '';\n  if (typeof e === 'string') return e;\n  return gbClean([e.code || e.httpCode || '', e.status || '', e.message || e.description || ''].join(' ')).slice(0, 300) || 'unknown error';\n}\n\nfunction gbCombine(pages, search, center, tiles, runId, now) {\n  const stats = { tiles, pages: pages.length, returned: 0, invalid: 0, duplicates: 0, outside: 0, closed: 0, overLimit: 0, saved: 0, withWebsite: 0, noWebsite: 0, morePossible: false };\n  const errors = [...new Set(pages.map(gbPageError).filter(Boolean))];\n  if (errors.length) return { ok: false, error: 'Google Places search failed: ' + errors.join(' | '), rows: [], stats };\n  const seen = new Set(); const kept = [];\n  for (const page of pages) for (const place of page.places || []) {\n    stats.returned++;\n    const n = gbNormalize(place, center, search, runId, now);\n    if (!n.id || !n.row['Business Name']) { stats.invalid++; continue; }\n    if (seen.has(n.id)) { stats.duplicates++; continue; }\n    seen.add(n.id);\n    if (!n.hasLoc) { stats.invalid++; continue; }\n    if (n.distanceKm > search.radiusKm) { stats.outside++; continue; }\n    if (n.closed && !search.includeClosed) { stats.closed++; continue; }\n    kept.push(n);\n  }\n  kept.sort((a, b) => a.distanceKm - b.distanceKm || a.row['Business Name'].localeCompare(b.row['Business Name']) || (a.id < b.id ? -1 : 1));\n  const rows = kept.slice(0, search.maxResults).map((n) => n.row);\n  stats.overLimit = kept.length - rows.length;\n  stats.saved = rows.length;\n  stats.withWebsite = rows.filter((r) => r['Has Website'] === 'Yes').length;\n  stats.noWebsite = rows.length - stats.withWebsite;\n  // a tile whose last fetched page still offered a nextPageToken had more results than we asked for\n  const withToken = pages.filter((p) => p && p.nextPageToken).length;\n  stats.morePossible = withToken > pages.length - tiles;\n  return { ok: true, rows, stats };\n}\nfunction gbRunRow(o) {\n  const s = o.stats || {}; const q = o.search || {}; const c = o.center || {};\n  const notes = [].concat(o.notes || []);\n  if (s.morePossible && s.saved < q.maxResults) notes.push('Google had more results than were fetched: raise \"Number of results\" or narrow the radius');\n  else if (o.ok && s.saved < q.maxResults) notes.push(`only ${s.saved} matching businesses inside ${q.radiusKm} km`);\n  const v = (x) => (x === undefined || x === null || Number.isNaN(x) ? '' : x);\n  return {\n    'Run ID': o.runId || '', 'Started At': o.startedAt || '', 'Business Type': q.businessType || '', 'Location': q.location || '',\n    'Resolved Address': c.address || '', 'Latitude': v(c.lat), 'Longitude': v(c.lng), 'Radius (km)': v(q.radiusKm), 'Results Requested': v(q.maxResults),\n    'Tiles': v(s.tiles), 'Pages Fetched': v(s.pages), 'Places Returned': v(s.returned), 'Duplicates Removed': v(s.duplicates), 'Outside Radius': v(s.outside),\n    'Closed Skipped': v(s.closed), 'Over Limit': v(s.overLimit), 'Saved': v(s.saved), 'With Website': v(s.withWebsite), 'No Website': v(s.noWebsite),\n    'Status': o.ok ? 'Completed' : 'Failed', 'Notes': (o.ok ? '' : (o.error || 'failed') + (notes.length ? ' | ' : '')) + notes.join('; '),\n  };\n}\n\n// ---- node logic ----\nconst ctx = $('Read Coordinates').first().json;\nconst pages = $input.all().map((i) => i.json);                  // every page of every tile = one stream\nconst r = gbCombine(pages, ctx.search, ctx.center, ctx.tiles.length, ctx.runId, $now.toUTC().toISO());\nconst runRow = gbRunRow({ ok: r.ok, error: r.error, runId: ctx.runId, startedAt: ctx.startedAt, search: ctx.search, center: ctx.center, stats: r.stats, notes: ctx.notes });\nreturn [{ json: { ok: r.ok, rows: r.rows, runRow } }];\n"
+      },
+      "id": "b89c12ca-6fff-4bdd-a5fb-8dbd672992ce",
+      "name": "Combine, Clean & Dedupe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2bae1126-d25f-4f83-a6ed-dd8eb8397faa",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "05a5791b-0108-4da6-a0a0-3201fc8b1725",
+      "name": "Places Search OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2250,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "With Website",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "6310cf12-a12f-4f27-a832-e07a72881cad",
+      "name": "Read With Website Tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2500,
+        40
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "gbGoogleSA000001",
+          "name": "Google Sheets (service account)"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "No Website",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "bef5ddb9-e189-49fc-a4b6-fbc5da781c57",
+      "name": "Read No Website Tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2750,
+        40
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "gbGoogleSA000001",
+          "name": "Google Sheets (service account)"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// ---- inlined from lib/getbusinesses.js (edit the library and rebuild, not this node) ----\n// ---- node logic ----\n// items carry exactly the sheet columns, so an empty tab gets a clean header row on first write\nreturn $('Combine, Clean & Dedupe').first().json.rows.map((r) => ({ json: r }));\n"
+      },
+      "id": "7d040040-acb9-4d59-a597-d6f6c89a3e30",
+      "name": "One Item Per Business",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3000,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "648bcde3-8267-4fdc-a394-961566a7579e",
+              "leftValue": "={{ $json['Has Website'] === 'Yes' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "6b11b82f-e050-42f1-ace1-c6e00737b8d6",
+      "name": "Has Website?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3250,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "With Website",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Place ID": "={{ $json[\"Place ID\"] }}",
+            "Business Name": "={{ $json[\"Business Name\"] }}",
+            "Address": "={{ $json[\"Address\"] }}",
+            "Phone": "={{ $json[\"Phone\"] }}",
+            "International Phone": "={{ $json[\"International Phone\"] }}",
+            "Website": "={{ $json[\"Website\"] }}",
+            "Website Domain": "={{ $json[\"Website Domain\"] }}",
+            "Website Type": "={{ $json[\"Website Type\"] }}",
+            "Has Website": "={{ $json[\"Has Website\"] }}",
+            "Rating": "={{ $json[\"Rating\"] }}",
+            "Review Count": "={{ $json[\"Review Count\"] }}",
+            "Business Status": "={{ $json[\"Business Status\"] }}",
+            "Latitude": "={{ $json[\"Latitude\"] }}",
+            "Longitude": "={{ $json[\"Longitude\"] }}",
+            "Distance (km)": "={{ $json[\"Distance (km)\"] }}",
+            "Category": "={{ $json[\"Category\"] }}",
+            "Google Maps URL": "={{ $json[\"Google Maps URL\"] }}",
+            "Search Query": "={{ $json[\"Search Query\"] }}",
+            "Search Location": "={{ $json[\"Search Location\"] }}",
+            "Run ID": "={{ $json[\"Run ID\"] }}",
+            "Last Seen": "={{ $json[\"Last Seen\"] }}"
+          },
+          "matchingColumns": [
+            "Place ID"
+          ],
+          "schema": [
+            {
+              "id": "Place ID",
+              "displayName": "Place ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Business Name",
+              "displayName": "Business Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "International Phone",
+              "displayName": "International Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Website Domain",
+              "displayName": "Website Domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Website Type",
+              "displayName": "Website Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Has Website",
+              "displayName": "Has Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Rating",
+              "displayName": "Rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Review Count",
+              "displayName": "Review Count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Business Status",
+              "displayName": "Business Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Latitude",
+              "displayName": "Latitude",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Longitude",
+              "displayName": "Longitude",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Distance (km)",
+              "displayName": "Distance (km)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Google Maps URL",
+              "displayName": "Google Maps URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Search Query",
+              "displayName": "Search Query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Search Location",
+              "displayName": "Search Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Run ID",
+              "displayName": "Run ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Last Seen",
+              "displayName": "Last Seen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "4d2fa90d-15f3-4bf3-abbe-e9aa15c42f1c",
+      "name": "Save: With Website",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3500,
+        -160
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "gbGoogleSA000001",
+          "name": "Google Sheets (service account)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "No Website",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Place ID": "={{ $json[\"Place ID\"] }}",
+            "Business Name": "={{ $json[\"Business Name\"] }}",
+            "Address": "={{ $json[\"Address\"] }}",
+            "Phone": "={{ $json[\"Phone\"] }}",
+            "International Phone": "={{ $json[\"International Phone\"] }}",
+            "Website": "={{ $json[\"Website\"] }}",
+            "Website Domain": "={{ $json[\"Website Domain\"] }}",
+            "Website Type": "={{ $json[\"Website Type\"] }}",
+            "Has Website": "={{ $json[\"Has Website\"] }}",
+            "Rating": "={{ $json[\"Rating\"] }}",
+            "Review Count": "={{ $json[\"Review Count\"] }}",
+            "Business Status": "={{ $json[\"Business Status\"] }}",
+            "Latitude": "={{ $json[\"Latitude\"] }}",
+            "Longitude": "={{ $json[\"Longitude\"] }}",
+            "Distance (km)": "={{ $json[\"Distance (km)\"] }}",
+            "Category": "={{ $json[\"Category\"] }}",
+            "Google Maps URL": "={{ $json[\"Google Maps URL\"] }}",
+            "Search Query": "={{ $json[\"Search Query\"] }}",
+            "Search Location": "={{ $json[\"Search Location\"] }}",
+            "Run ID": "={{ $json[\"Run ID\"] }}",
+            "Last Seen": "={{ $json[\"Last Seen\"] }}"
+          },
+          "matchingColumns": [
+            "Place ID"
+          ],
+          "schema": [
+            {
+              "id": "Place ID",
+              "displayName": "Place ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Business Name",
+              "displayName": "Business Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "International Phone",
+              "displayName": "International Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Website Domain",
+              "displayName": "Website Domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Website Type",
+              "displayName": "Website Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Has Website",
+              "displayName": "Has Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Rating",
+              "displayName": "Rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Review Count",
+              "displayName": "Review Count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Business Status",
+              "displayName": "Business Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Latitude",
+              "displayName": "Latitude",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Longitude",
+              "displayName": "Longitude",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Distance (km)",
+              "displayName": "Distance (km)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Google Maps URL",
+              "displayName": "Google Maps URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Search Query",
+              "displayName": "Search Query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Search Location",
+              "displayName": "Search Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Run ID",
+              "displayName": "Run ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Last Seen",
+              "displayName": "Last Seen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "35675393-1419-4460-a3d9-a5ad8a258874",
+      "name": "Save: No Website",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3500,
+        40
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "gbGoogleSA000001",
+          "name": "Google Sheets (service account)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// ---- inlined from lib/getbusinesses.js (edit the library and rebuild, not this node) ----\nfunction gbClean(v) { return v == null ? '' : String(v).replace(/[\\u0000-\\u001f\\u007f]/g, ' ').replace(/\\s+/g, ' ').trim(); }\nfunction gbCleanupPlan(rows, existing) {\n  const target = new Map(rows.map((r) => [String(r['Place ID']), r['Has Website'] === 'Yes' ? 'With Website' : 'No Website']));\n  const del = [];\n  for (const tab of ['With Website', 'No Website']) {\n    const seen = new Set();\n    const list = (existing[tab] || []).filter((r) => r && r.row_number && gbClean(r['Place ID'])).sort((a, b) => a.row_number - b.row_number);\n    for (const r of list) {\n      const id = gbClean(r['Place ID']);\n      if (target.has(id) && target.get(id) !== tab) del.push({ tab, row_number: r.row_number, placeId: id, reason: 'moved to ' + target.get(id) });\n      else if (seen.has(id)) del.push({ tab, row_number: r.row_number, placeId: id, reason: 'duplicate row' });\n      seen.add(id);\n    }\n  }\n  return del.sort((a, b) => (a.tab < b.tab ? -1 : a.tab > b.tab ? 1 : b.row_number - a.row_number));\n}\n// ---- node logic ----\nconst rows = $('Combine, Clean & Dedupe').first().json.rows;\nconst existing = { 'With Website': $('Read With Website Tab').all().map((i) => i.json), 'No Website': $('Read No Website Tab').all().map((i) => i.json) };\nreturn gbCleanupPlan(rows, existing).map((d) => ({ json: d }));\n"
+      },
+      "id": "86705ba4-0389-43cd-ad59-5df3c226e96d",
+      "name": "Rows To Remove (moved / duplicate)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3000,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b8e32e1c-0b94-4aae-aa40-61d9760cfdc5",
+              "leftValue": "={{ $json.tab === 'With Website' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "23c6be98-077f-4ac2-a702-fcd3c6b72782",
+      "name": "In With Website Tab?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3250,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "delete",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "With Website",
+          "mode": "name"
+        },
+        "toDelete": "rows",
+        "startIndex": "={{ $json.row_number }}",
+        "numberToDelete": 1
+      },
+      "id": "a5506bea-3460-481a-af41-a859ba9871c9",
+      "name": "Remove From With Website",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3500,
+        240
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "gbGoogleSA000001",
+          "name": "Google Sheets (service account)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "delete",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "No Website",
+          "mode": "name"
+        },
+        "toDelete": "rows",
+        "startIndex": "={{ $json.row_number }}",
+        "numberToDelete": 1
+      },
+      "id": "2e61f96c-13d0-4fb8-a9b3-a64c0573f790",
+      "name": "Remove From No Website",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3500,
+        400
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "gbGoogleSA000001",
+          "name": "Google Sheets (service account)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// ---- inlined from lib/getbusinesses.js (edit the library and rebuild, not this node) ----\n// ---- node logic ----\nreturn [{ json: $input.first().json.runRow }];\n"
+      },
+      "id": "e05c33a4-9b48-4df0-acfb-53b7ec757bdf",
+      "name": "Run Log Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2500,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_YOUR_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Search Runs",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Run ID": "={{ $json[\"Run ID\"] }}",
+            "Started At": "={{ $json[\"Started At\"] }}",
+            "Business Type": "={{ $json[\"Business Type\"] }}",
+            "Location": "={{ $json[\"Location\"] }}",
+            "Resolved Address": "={{ $json[\"Resolved Address\"] }}",
+            "Latitude": "={{ $json[\"Latitude\"] }}",
+            "Longitude": "={{ $json[\"Longitude\"] }}",
+            "Radius (km)": "={{ $json[\"Radius (km)\"] }}",
+            "Results Requested": "={{ $json[\"Results Requested\"] }}",
+            "Tiles": "={{ $json[\"Tiles\"] }}",
+            "Pages Fetched": "={{ $json[\"Pages Fetched\"] }}",
+            "Places Returned": "={{ $json[\"Places Returned\"] }}",
+            "Duplicates Removed": "={{ $json[\"Duplicates Removed\"] }}",
+            "Outside Radius": "={{ $json[\"Outside Radius\"] }}",
+            "Closed Skipped": "={{ $json[\"Closed Skipped\"] }}",
+            "Over Limit": "={{ $json[\"Over Limit\"] }}",
+            "Saved": "={{ $json[\"Saved\"] }}",
+            "With Website": "={{ $json[\"With Website\"] }}",
+            "No Website": "={{ $json[\"No Website\"] }}",
+            "Status": "={{ $json[\"Status\"] }}",
+            "Notes": "={{ $json[\"Notes\"] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Run ID",
+              "displayName": "Run ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Started At",
+              "displayName": "Started At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Business Type",
+              "displayName": "Business Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Resolved Address",
+              "displayName": "Resolved Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Latitude",
+              "displayName": "Latitude",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Longitude",
+              "displayName": "Longitude",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Radius (km)",
+              "displayName": "Radius (km)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Results Requested",
+              "displayName": "Results Requested",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tiles",
+              "displayName": "Tiles",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Pages Fetched",
+              "displayName": "Pages Fetched",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Places Returned",
+              "displayName": "Places Returned",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Duplicates Removed",
+              "displayName": "Duplicates Removed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Outside Radius",
+              "displayName": "Outside Radius",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Closed Skipped",
+              "displayName": "Closed Skipped",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Over Limit",
+              "displayName": "Over Limit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Saved",
+              "displayName": "Saved",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "With Website",
+              "displayName": "With Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "No Website",
+              "displayName": "No Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "e1a5341d-263f-47c3-a95d-d77da30c048c",
+      "name": "Log Search Run",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2750,
+        520
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "gbGoogleSA000001",
+          "name": "Google Sheets (service account)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "69c6e265-fb74-41bb-a1c6-7d4925ca9a4b",
+              "leftValue": "={{ $json.Status === 'Failed' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "71c7e1e5-c5ab-4f9e-ae89-e3736803b6c5",
+      "name": "Search Failed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3000,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ $json.Notes || 'Search failed' }}"
+      },
+      "id": "7e1506df-b0b2-425f-a74c-8ad9b7af5906",
+      "name": "Stop: Search Failed",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        3250,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Lead Finder - Get Businesses\n**Location first, then search.** The location is geocoded to lat/lng; the coordinates + radius define the search area for every Places request.\n\n1. **Input** - the form (business type, location, radius km, number of results) or *Search Settings* for manual runs; validated + normalised\n2. **Geocode** - Google Geocoding API -> centre point (not found = logged + stopped, nothing written)\n3. **Plan** - square around the circle; > 60 results splits it into a grid of tiles (Text Search returns max 60 per query)\n4. **Search** - Places API (New) Text Search restricted to each tile, **paginated** with nextPageToken (up to 3 pages x 20)\n5. **Combine** - every page of every tile -> one stream, one fixed column set, drop places outside the radius / permanently closed, **dedupe by Place ID**, nearest first, cut to N\n6. **Route** - own website -> *With Website*; none or only a Facebook/Instagram/directory page -> *No Website*\n7. **Save** - append-or-update matched on **Place ID** (re-runs update rows, never duplicate them); a business that changed tab is removed from the old one\n8. **Log** - one row per run in *Search Runs* (counts, notes, failures)",
+        "height": 400,
+        "width": 1010,
+        "color": 4
+      },
+      "id": "2a34cab8-61ef-4c76-a05e-a44862ccb40b",
+      "name": "Note: how it works",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -470
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Setup\n* Google Cloud project with **Geocoding API** and **Places API (New)** enabled, one API key\n* Credential *Google Maps API key (query: key)* = Query Auth, name `key`\n* Credential *Google Places API key (header: X-Goog-Api-Key)* = Header Auth, name `X-Goog-Api-Key`\n* Google service account credential; share the spreadsheet with its email\n* Spreadsheet ID in the 7 Google Sheets nodes; tabs **With Website**, **No Website**, **Search Runs** (empty tabs get their header row on first write)\n* Manual runs: edit *Search Settings (edit me)*. Form runs: activate the workflow and open the form URL",
+        "height": 400,
+        "width": 820,
+        "color": 6
+      },
+      "id": "6229032f-4ed0-4238-a414-b27478497cc6",
+      "name": "Note: setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1010,
+        -470
+      ]
+    }
+  ],
+  "connections": {
+    "Run Manually": {
+      "main": [
+        [
+          {
+            "node": "Search Settings (edit me)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Settings (edit me)": {
+      "main": [
+        [
+          {
+            "node": "Validate Search Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Form": {
+      "main": [
+        [
+          {
+            "node": "Validate Search Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Search Input": {
+      "main": [
+        [
+          {
+            "node": "Geocode Location (Google)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Geocode Location (Google)": {
+      "main": [
+        [
+          {
+            "node": "Read Coordinates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Coordinates": {
+      "main": [
+        [
+          {
+            "node": "Location Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Location Found?": {
+      "main": [
+        [
+          {
+            "node": "One Request Per Search Tile",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Run Log Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One Request Per Search Tile": {
+      "main": [
+        [
+          {
+            "node": "Search Google Places (paginated)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Google Places (paginated)": {
+      "main": [
+        [
+          {
+            "node": "Combine, Clean & Dedupe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine, Clean & Dedupe": {
+      "main": [
+        [
+          {
+            "node": "Places Search OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Places Search OK?": {
+      "main": [
+        [
+          {
+            "node": "Read With Website Tab",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Run Log Row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Run Log Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read With Website Tab": {
+      "main": [
+        [
+          {
+            "node": "Read No Website Tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read No Website Tab": {
+      "main": [
+        [
+          {
+            "node": "Rows To Remove (moved / duplicate)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "One Item Per Business",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rows To Remove (moved / duplicate)": {
+      "main": [
+        [
+          {
+            "node": "In With Website Tab?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "In With Website Tab?": {
+      "main": [
+        [
+          {
+            "node": "Remove From With Website",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Remove From No Website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One Item Per Business": {
+      "main": [
+        [
+          {
+            "node": "Has Website?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Website?": {
+      "main": [
+        [
+          {
+            "node": "Save: With Website",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save: No Website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Log Row": {
+      "main": [
+        [
+          {
+            "node": "Log Search Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Search Run": {
+      "main": [
+        [
+          {
+            "node": "Search Failed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Failed?": {
+      "main": [
+        [
+          {
+            "node": "Stop: Search Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

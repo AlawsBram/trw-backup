@@ -1,0 +1,123 @@
+{
+  "name": "Underating Routines - Hold The Glass (daily routine bot)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            { "field": "cronExpression", "expression": "0 21 * * *" }
+          ]
+        }
+      },
+      "id": "b241c001-0000-4000-8000-000000000001",
+      "name": "21:00 - Plan tomorrow",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Night-before checklist: decide the day before the day starts.\nconst days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];\nconst tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);\nconst name = days[tomorrow.getDay()];\n\nconst text = [\n  `🔍 PLAN ${name.toUpperCase()} NOW (before the day starts)`,\n  '',\n  'Write these on paper or in your notes app, then go to bed:',\n  '1. The ONE task that must burn through tomorrow (finished, not started).',\n  '2. Up to 2 backup tasks if #1 is done early.',\n  '3. Your deep-work block time (default 08:00-11:00).',\n  '4. Anything you are saying NO to tomorrow (random calls, scrolling, \"quick\" side ideas).',\n  '',\n  'Examples: \"ship the TitanStudy quiz results page\" / \"send 20 agency outreach emails\" / \"backtest one Polymarket bot rule\".',\n  '',\n  'Lights out at 22:30. Wake at 06:30. Same as every day.'\n].join('\\n');\n\nreturn [{ json: { text } }];"
+      },
+      "id": "b241c001-0000-4000-8000-000000000002",
+      "name": "Build plan-tomorrow message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 200]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            { "field": "cronExpression", "expression": "0 7 * * *" }
+          ]
+        }
+      },
+      "id": "b241c001-0000-4000-8000-000000000003",
+      "name": "07:00 - Start the day",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Morning routine: the glass is already pointed, just execute.\n// Edit the WEEK object to match your real focus per weekday.\nconst WEEK = {\n  1: 'Agency outreach - lead list + 20 personalised emails',\n  2: 'TitanStudy - build/ship one feature or page',\n  3: 'Agency outreach - follow-ups + 1 demo build',\n  4: 'TitanStudy - AI tutor prompts: test and improve one',\n  5: 'Trading bots - research / backtest one idea, no live changes',\n  6: 'n8n - fix or build one automation at flow.titanstudy.com',\n  0: 'Rest + weekly review (score the 7-day tracker)'\n};\nconst now = new Date();\nconst focus = WEEK[now.getDay()];\n\nconst text = [\n  '☀️ 07:00 - THE GLASS IS IN YOUR HAND',\n  '',\n  `Today\\'s focus area: ${focus}`,\n  'Your #1 task: the one you wrote last night. Do not re-decide it.',\n  '',\n  'Routine:',\n  '06:30-08:00  wake, water, move, breakfast - no phone feeds',\n  '08:00-11:00  DEEP WORK on task #1 (phone in another room)',\n  '11:00-11:15  one planned break',\n  '11:15-13:00  backup tasks / admin / messages',\n  '13:00-14:00  lunch away from the screen',\n  '14:00-17:00  school/study or second work block',\n  '21:00        plan tomorrow (you will get a reminder)',\n  '22:30        shutdown',\n  '',\n  'No random breaks. No pointless calls. Burn one hole today.'\n].join('\\n');\n\nreturn [{ json: { text } }];"
+      },
+      "id": "b241c001-0000-4000-8000-000000000004",
+      "name": "Build morning routine message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 400]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            { "field": "cronExpression", "expression": "30 22 * * *" }
+          ]
+        }
+      },
+      "id": "b241c001-0000-4000-8000-000000000005",
+      "name": "22:30 - Shutdown",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 600]
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = [\n  '🌙 22:30 - SHUTDOWN',\n  '',\n  'Quick score for today (write it in the 7-day tracker):',\n  '- Woke on time? Y/N',\n  '- Did task #1 get FINISHED? Y/N',\n  '- Tomorrow\\'s checklist written? Y/N',\n  '',\n  'Screens off. Same sleep time = same wake time = the glass stays steady.'\n].join('\\n');\nreturn [{ json: { text } }];"
+      },
+      "id": "b241c001-0000-4000-8000-000000000006",
+      "name": "Build shutdown message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 600]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.ROUTINE_TELEGRAM_CHAT_ID || 'REPLACE_WITH_YOUR_CHAT_ID' }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "b241c001-0000-4000-8000-000000000007",
+      "name": "Telegram - send to me",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [760, 400],
+      "webhookId": "b241c001-0000-4000-8000-0000000000aa",
+      "credentials": {
+        "telegramApi": { "id": "REPLACE_ME", "name": "Telegram account" }
+      }
+    }
+  ],
+  "connections": {
+    "21:00 - Plan tomorrow": {
+      "main": [[{ "node": "Build plan-tomorrow message", "type": "main", "index": 0 }]]
+    },
+    "Build plan-tomorrow message": {
+      "main": [[{ "node": "Telegram - send to me", "type": "main", "index": 0 }]]
+    },
+    "07:00 - Start the day": {
+      "main": [[{ "node": "Build morning routine message", "type": "main", "index": 0 }]]
+    },
+    "Build morning routine message": {
+      "main": [[{ "node": "Telegram - send to me", "type": "main", "index": 0 }]]
+    },
+    "22:30 - Shutdown": {
+      "main": [[{ "node": "Build shutdown message", "type": "main", "index": 0 }]]
+    },
+    "Build shutdown message": {
+      "main": [[{ "node": "Telegram - send to me", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/London"
+  },
+  "pinData": {},
+  "meta": { "templateCredsSetup": false },
+  "tags": []
+}

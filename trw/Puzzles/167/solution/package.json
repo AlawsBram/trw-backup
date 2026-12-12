@@ -1,0 +1,13 @@
+{
+  "name": "lead-finder-get-businesses",
+  "version": "1.0.0",
+  "private": true,
+  "description": "n8n workflow: business type + location + radius -> geocode -> paginated Google Places search -> clean, deduped rows routed by website into Google Sheets",
+  "license": "MIT",
+  "scripts": {
+    "build": "node tools/build-workflow.js",
+    "test": "node --test tests/logic.test.js tests/workflow.test.js",
+    "test:live": "node tools/live-run.js"
+  },
+  "engines": { "node": ">=22" }
+}

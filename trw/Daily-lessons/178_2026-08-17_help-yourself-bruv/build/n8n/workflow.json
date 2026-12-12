@@ -1,0 +1,267 @@
+{
+  "name": "Night-before outreach prep (Help Yourself Bruv)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 21 * * *"
+            }
+          ]
+        }
+      },
+      "id": "a1",
+      "name": "Every night 21:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE_YOUR_GOOGLE_SHEET_URL_HERE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "options": {}
+      },
+      "id": "a2",
+      "name": "Read all leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "new",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a3",
+      "name": "Only status = new",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "maxItems": 20
+      },
+      "id": "a4",
+      "name": "Take 20",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s1",
+              "name": "row_number",
+              "value": "={{ $json.row_number }}",
+              "type": "number"
+            },
+            {
+              "id": "s2",
+              "name": "status",
+              "value": "queued",
+              "type": "string"
+            },
+            {
+              "id": "s3",
+              "name": "queued_for",
+              "value": "={{ $now.plus({days: 1}).toFormat('yyyy-MM-dd') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a5",
+      "name": "Mark as tomorrow",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "PASTE_YOUR_GOOGLE_SHEET_URL_HERE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "row_number"
+          ]
+        },
+        "options": {}
+      },
+      "id": "a6",
+      "name": "Write status back to sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1100,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build one plain-text morning brief from tomorrow's leads\nconst tomorrow = new Date(Date.now() + 24*60*60*1000).toISOString().slice(0,10);\nconst lines = $input.all().map((item, i) => {\n  const l = item.json;\n  return `${i+1}. ${l.business_name || '(no name)'} | ${l.website || 'no site'} | ${l.email || 'no email'}\\n   Hook: ${l.personal_hook || 'WRITE ONE BEFORE SENDING'}`;\n});\nconst body = `Outreach for ${tomorrow} is READY.\\n\\n` +\n  `Before you start: phone in another room, Discord/YouTube closed, template open.\\n\\n` +\n  lines.join('\\n\\n') +\n  `\\n\\nTotal: ${lines.length} leads. Just open the sheet and send.`;\nreturn [{ json: { subject: `Outreach ready for ${tomorrow} (${lines.length} leads)`, body } }];"
+      },
+      "id": "a7",
+      "name": "Build morning brief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "PASTE_YOUR_OWN_EMAIL",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.body }}",
+        "options": {}
+      },
+      "id": "a8",
+      "name": "Email brief to myself",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1100,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Every night 21:00": {
+      "main": [
+        [
+          {
+            "node": "Read all leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read all leads": {
+      "main": [
+        [
+          {
+            "node": "Only status = new",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only status = new": {
+      "main": [
+        [
+          {
+            "node": "Take 20",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Take 20": {
+      "main": [
+        [
+          {
+            "node": "Mark as tomorrow",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build morning brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark as tomorrow": {
+      "main": [
+        [
+          {
+            "node": "Write status back to sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build morning brief": {
+      "main": [
+        [
+          {
+            "node": "Email brief to myself",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}

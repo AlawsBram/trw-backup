@@ -1,0 +1,13 @@
+{
+  "name": "ai-commit-message-generator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Commit Message Generator: paste a Git diff, pick a Conventional Commit type -> diff parsing + static analysis -> OpenAI (strict JSON schema) -> grounding review + one repair round -> editable commit message, Markdown/plain description, reasoning; localStorage history",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test --test-concurrency=1 tests/commit.test.js tests/openai.test.js tests/server.test.js",
+    "fake-openai": "node tools/fake-openai.js"
+  },
+  "engines": { "node": ">=22" }
+}

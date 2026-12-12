@@ -1,0 +1,72 @@
+{
+  "name": "Simple Demo - Instant Enquiry Reply (3 nodes)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Contact us",
+        "formDescription": "Demo stand-in for the prospect's website contact form.",
+        "formFields": {
+          "values": [
+            { "fieldLabel": "Name", "requiredField": true },
+            { "fieldLabel": "Email", "fieldType": "email", "requiredField": true },
+            { "fieldLabel": "What do you want to know?", "fieldType": "textarea", "requiredField": true }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2b1f6a8e-1c1e-4a51-9c11-000000000001",
+      "name": "Enquiry Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [0, 0],
+      "webhookId": "5c0d4d0e-8a5b-4b8e-9d31-000000000001"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are the friendly receptionist for {School Name}, a driving school in {Town}. Lessons cost {price} per hour; the first lesson is {offer}. Write a short, warm reply (max 80 words) to this enquiry from {{ $json.Name }}. If you don't know something, say the instructor will call them tomorrow. Reply with the email body only.\n\nEnquiry: {{ $json['What do you want to know?'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2b1f6a8e-1c1e-4a51-9c11-000000000002",
+      "name": "Write Reply",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Enquiry Form').item.json.Email }}",
+        "subject": "Thanks for your enquiry!",
+        "emailType": "text",
+        "message": "={{ $json.message.content }}",
+        "options": {
+          "bccList": "owner@example.com",
+          "appendAttribution": false
+        }
+      },
+      "id": "2b1f6a8e-1c1e-4a51-9c11-000000000003",
+      "name": "Send Reply",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [480, 0],
+      "webhookId": "5c0d4d0e-8a5b-4b8e-9d31-000000000002"
+    }
+  ],
+  "connections": {
+    "Enquiry Form": { "main": [[{ "node": "Write Reply", "type": "main", "index": 0 }]] },
+    "Write Reply": { "main": [[{ "node": "Send Reply", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}

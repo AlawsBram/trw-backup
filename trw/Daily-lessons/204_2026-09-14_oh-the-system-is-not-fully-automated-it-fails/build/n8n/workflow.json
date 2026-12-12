@@ -1,0 +1,75 @@
+{
+  "name": "Outreach - Friction sanity check (audit gate)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Sample leads, shaped like what your screenshot + AI steps produce.\n// In your real workflow, DELETE this node and connect the sanity check after your AI node.\nreturn [\n  { json: {\n    business: 'Northside Gym', website: 'https://example-gym.co.uk', industry: 'gym',\n    screenshot_bytes: 14200,\n    page_text: 'Checking your browser before accessing example-gym.co.uk. This process is automatic.',\n    friction: 'The website appears to have no content, navigation or call-to-action, making it impossible for visitors to sign up.'\n  }},\n  { json: {\n    business: 'Bright Smile Dental', website: 'https://example-dental.co.uk', industry: 'dentist',\n    screenshot_bytes: 412000,\n    page_text: 'Bright Smile Dental. New patients welcome. Call 0161 000 0000 to book. Our treatments: check-ups, whitening, implants.',\n    friction: '1) Booking is phone-only - there is no online booking button, so patients browsing at night cannot book. 2) No prices are shown for whitening or implants.'\n  }},\n  { json: {\n    business: 'Swift Plumbing', website: 'https://example-plumbing.co.uk', industry: 'plumber',\n    screenshot_bytes: 288000,\n    page_text: 'We use cookies to improve your experience. Accept all. Manage preferences.',\n    friction: 'The checkout flow is confusing and you should improve user experience.'\n  }}\n];"
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Sample leads (replace with your AI output)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Friction sanity check: flags leads a human must look at before sending.\n// Expects fields: friction, page_text, screenshot_bytes, industry. Missing fields are treated carefully.\nconst BLOCK_PHRASES = ['access denied','checking your browser','enable javascript','captcha','cloudflare','403 forbidden','404','not found','page not found','domain is for sale','this site can\\u2019t be reached','account suspended','log in to continue'];\nconst COOKIE_PHRASES = ['we use cookies','accept all','manage preferences','cookie settings','consent'];\nconst VAGUE_PHRASES = ['improve user experience','enhance engagement','optimize the website','optimise the website','modernize','modernise','could be improved','better design','no content'];\nconst ONLINE_SHOP_WORDS = ['checkout','cart','basket','add to cart'];\nconst OFFLINE_INDUSTRIES = ['plumber','electrician','dentist','gym','builder','roofer','driving instructor','tutor','lawyer','accountant','salon','barber'];\nconst MIN_SCREENSHOT_BYTES = 30000;\n\nreturn $input.all().map(item => {\n  const j = item.json;\n  const friction = String(j.friction || '').trim();\n  const f = friction.toLowerCase();\n  const page = String(j.page_text || '').toLowerCase();\n  const industry = String(j.industry || '').toLowerCase();\n  const reasons = [];\n\n  // INPUT problems (bad screenshot / page)\n  if (j.screenshot_bytes !== undefined && Number(j.screenshot_bytes) < MIN_SCREENSHOT_BYTES) reasons.push(`bad input: tiny screenshot (${j.screenshot_bytes} bytes) - probably blank or blocked`);\n  const block = BLOCK_PHRASES.find(p => page.includes(p));\n  if (block) reasons.push(`bad input: blocked/error page (\"${block}\")`);\n  const cookieHits = COOKIE_PHRASES.filter(p => page.includes(p)).length;\n  if (cookieHits >= 2 && page.length < 400) reasons.push('bad input: page looks like only a cookie banner');\n\n  // OUTPUT problems (bad AI answer)\n  if (!friction) reasons.push('bad output: no friction text');\n  if (f.startsWith('unreadable')) reasons.push('bad output: AI said screenshot was unreadable');\n  if (friction && friction.length < 40) reasons.push('bad output: friction too short to be specific');\n  const vague = VAGUE_PHRASES.find(p => f.includes(p));\n  if (vague) reasons.push(`bad output: vague phrase (\"${vague}\")`);\n  if (OFFLINE_INDUSTRIES.some(i => industry.includes(i)) && ONLINE_SHOP_WORDS.some(w => f.includes(w))) reasons.push(`bad output: talks about online shopping for a ${industry}`);\n\n  return { json: {\n    ...j,\n    needs_review: reasons.length > 0,\n    review_reasons: reasons.join(' | '),\n    status: reasons.length > 0 ? 'needs review' : 'ready',\n    checked_at: new Date().toISOString()\n  }};\n});"
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Friction sanity check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            { "value1": "={{ $json.needs_review }}", "value2": true }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "needs_review is true?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [660, 300]
+    },
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-0005-4000-8000-000000000005",
+      "name": "Needs manual review (swap for Sheets: status = needs review)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [900, 200]
+    },
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-0006-4000-8000-000000000006",
+      "name": "Ready to send (swap for Sheets: status = ready)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [900, 400]
+    }
+  ],
+  "connections": {
+    "When clicking 'Test workflow'": { "main": [[{ "node": "Sample leads (replace with your AI output)", "type": "main", "index": 0 }]] },
+    "Sample leads (replace with your AI output)": { "main": [[{ "node": "Friction sanity check", "type": "main", "index": 0 }]] },
+    "Friction sanity check": { "main": [[{ "node": "needs_review is true?", "type": "main", "index": 0 }]] },
+    "needs_review is true?": { "main": [
+      [{ "node": "Needs manual review (swap for Sheets: status = needs review)", "type": "main", "index": 0 }],
+      [{ "node": "Ready to send (swap for Sheets: status = ready)", "type": "main", "index": 0 }]
+    ]}
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}
